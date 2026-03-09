@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Facility Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#c9a84c;--gold2:#e6c96a;--goldDim:rgba(201,168,76,.15);--goldRim:rgba(201,168,76,.28);
+  --blue:#3b82f6;--teal:#0d9488;--violet:#8b5cf6;
+  --green:#22c55e;--lime:#84cc16;--orange:#f97316;--red:#ef4444;
+  --r6:6px;--r8:8px;--r10:10px;--r12:12px;--r16:16px;
+}
+body.theme-dark{
+  --bg:#07090f;--surface:#0c1220;--card:#101828;--card2:#141f30;--card3:#1a2840;
+  --text:#e4eaf4;--sub:#8fa8c4;--muted:#4a6a8a;--border:rgba(255,255,255,.07);
+  --hdr:rgba(10,18,32,.97);--savebar:rgba(201,168,76,.06);--savebarB:rgba(201,168,76,.15);
+  --inputBg:#141f30;--tblHead:#1a2840;--tblRow:#101828;--tblRowAlt:#141f30;
+}
+body.theme-medium{
+  --bg:#111827;--surface:#1f2937;--card:#1f2937;--card2:#27374d;--card3:#2d4263;
+  --text:#e2e8f0;--sub:#94a3b8;--muted:#64748b;--border:rgba(255,255,255,.1);
+  --hdr:rgba(17,24,39,.97);--savebar:rgba(201,168,76,.08);--savebarB:rgba(201,168,76,.18);
+  --inputBg:#27374d;--tblHead:#2d4263;--tblRow:#1f2937;--tblRowAlt:#27374d;
+}
+body.theme-light{
+  --bg:#f1f5f9;--surface:#e2e8f0;--card:#ffffff;--card2:#f8fafc;--card3:#e2e8f0;
+  --text:#1e293b;--sub:#475569;--muted:#94a3b8;--border:rgba(0,0,0,.08);
+  --hdr:rgba(255,255,255,.97);--savebar:rgba(201,168,76,.08);--savebarB:rgba(201,168,76,.2);
+  --inputBg:#f1f5f9;--tblHead:#e2e8f0;--tblRow:#ffffff;--tblRowAlt:#f8fafc;
+}
+html{scroll-behavior:smooth;direction:ltr}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;font-size:14px;line-height:1.5;direction:ltr;transition:background .25s,color .25s}
+body.ar-font{font-family:'Tajawal',sans-serif}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
+
+/* HEADER */
+#header{background:var(--hdr);backdrop-filter:blur(20px);border-bottom:1px solid var(--goldRim);padding:0 18px;position:sticky;top:0;z-index:200}
+.hdr-wrap{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;flex-wrap:wrap;padding:6px 0}
+.hdr-brand{display:flex;align-items:center;gap:10px}
+.hdr-square{width:32px;height:32px;border-radius:7px;background:linear-gradient(135deg,var(--gold),var(--gold2));flex-shrink:0;box-shadow:0 3px 10px rgba(201,168,76,.3)}
+.hdr-title{font-size:13px;font-weight:700;color:var(--gold)}
+.hdr-sub{font-size:9px;color:var(--muted);margin-top:1px}
+.hdr-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.main-tabs{display:flex;gap:2px;background:var(--card2);border:1px solid var(--border);border-radius:var(--r10);padding:3px}
+.mt{padding:6px 13px;border:none;border-radius:var(--r8);cursor:pointer;font-size:11px;font-weight:700;background:transparent;color:var(--muted);transition:all .2s;white-space:nowrap;font-family:inherit}
+.mt:hover{color:var(--sub)}
+.mt.on{background:var(--gold);color:#07090f}
+.lang-bar{display:flex;gap:2px;background:var(--card2);border:1px solid var(--border);border-radius:var(--r10);padding:3px;flex-wrap:wrap}
+.lb{padding:4px 8px;border:none;border-radius:var(--r8);cursor:pointer;font-size:10px;font-weight:700;background:transparent;color:var(--muted);transition:all .2s;white-space:nowrap;font-family:inherit}
+.lb:hover{color:var(--sub)}
+.lb.on{background:var(--gold);color:#07090f}
+.theme-bar{display:flex;gap:2px;background:var(--card2);border:1px solid var(--border);border-radius:var(--r10);padding:3px}
+.tb{padding:4px 9px;border:none;border-radius:var(--r8);cursor:pointer;font-size:10px;font-weight:700;background:transparent;color:var(--muted);transition:all .2s;font-family:inherit}
+.tb:hover{color:var(--sub)}
+.tb.on{background:var(--gold);color:#07090f}
+.xbtn{display:flex;align-items:center;gap:5px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#07090f;border:none;border-radius:var(--r10);padding:7px 15px;cursor:pointer;font-weight:700;font-size:11px;font-family:inherit;transition:all .25s;box-shadow:0 3px 12px rgba(201,168,76,.25)}
+.xbtn:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(201,168,76,.4)}
+
+/* PAGES */
+.pagesec{display:none}
+.pagesec.active{display:block}
+
+/* SAVE BAR */
+#save-bar{background:var(--savebar);border-bottom:1px solid var(--savebarB);padding:6px 18px;display:none}
+#save-bar.show{display:block}
+.sb-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#save-dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;flex-shrink:0}
+#save-status{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.sb-actions{display:flex;gap:5px;flex-wrap:wrap}
+.sb-btn{font-size:10px;padding:5px 10px;border-radius:var(--r8);cursor:pointer;font-weight:700;border:none;transition:all .2s;font-family:inherit}
+.sb-close{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#07090f}
+.sb-log{background:var(--card3);color:var(--sub);border:1px solid var(--border)}
+.sb-reset{background:rgba(239,68,68,.08);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.sb-csv{background:rgba(34,197,94,.08);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+
+/* LOG PANEL */
+#log-panel{display:none;background:var(--card);border-bottom:1px solid var(--savebarB);padding:16px 18px}
+#log-panel.open{display:block}
+.lp-inner{max-width:1400px;margin:0 auto}
+.lp-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.lp-title{color:var(--gold);font-size:13px;font-weight:700}
+.lp-close{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:var(--r6);padding:3px 9px;cursor:pointer;font-family:inherit;font-size:11px}
+#log-list{display:grid;gap:8px}
+.le{background:var(--card2);border:1px solid var(--border);border-radius:var(--r10);padding:11px 13px}
+.le-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:5px}
+.le-date{font-size:12px;font-weight:700;color:var(--gold)}
+.le-time{font-size:9px;color:var(--muted)}
+.le-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:5px}
+.le-box{background:var(--card3);border-radius:var(--r8);padding:7px 10px;text-align:center}
+.le-pct{font-size:16px;font-weight:900}
+.le-lbl{font-size:9px;color:var(--muted);margin-top:1px}
+.le-grade{font-size:9px;font-weight:700;margin-top:1px}
+.le-bar-bg{background:var(--border);border-radius:8px;height:3px;overflow:hidden;margin-top:4px}
+.le-bar{height:100%;border-radius:8px}
+.le-del{background:transparent;color:var(--muted);border:none;cursor:pointer;padding:3px 7px;border-radius:var(--r6);font-size:11px}
+.le-del:hover{color:var(--red);background:rgba(239,68,68,.1)}
+.log-empty{text-align:center;padding:22px;color:var(--muted);font-size:12px}
+
+/* CHECKLIST */
+#cl-main{max-width:1400px;margin:0 auto;padding:16px 16px 32px}
+.cl-stats-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.cl-stat{text-align:center;border-radius:var(--r8);padding:6px 13px;background:var(--card);border:1px solid var(--border)}
+.cl-stat.hi{border-color:var(--goldRim);background:var(--goldDim)}
+.cl-stat.blue{border-color:rgba(13,148,136,.3);background:rgba(13,148,136,.08)}
+.cl-stat.purple{border-color:rgba(139,92,246,.3);background:rgba(139,92,246,.08)}
+.cl-stat-n{font-size:18px;font-weight:900}
+.cl-stat-l{font-size:9px;color:var(--muted)}
+#cl-prog-bg{background:var(--card2);border-radius:20px;height:5px;overflow:hidden;margin-bottom:5px;border:1px solid var(--border)}
+#cl-prog{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:20px;width:0%;transition:width .4s ease}
+#cl-prog-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:12px}
+.sum-btn{background:var(--card);color:var(--gold);border:1px solid var(--goldRim);border-radius:var(--r8);padding:5px 11px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;transition:all .2s}
+#sum-panel{background:var(--card);border:1px solid var(--goldRim);border-radius:var(--r12);padding:13px;margin-bottom:12px;display:none}
+#sum-panel.open{display:block}
+.sum-title{color:var(--gold);font-size:12px;font-weight:700;margin-bottom:10px}
+#sum-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:5px}
+.si{background:var(--card2);border-radius:var(--r8);padding:6px 10px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border)}
+.si-name{font-size:10px;color:var(--sub)}
+.si-pct{font-size:10px;font-weight:700}
+
+/* Category divider */
+.cat-divider{display:flex;align-items:center;gap:10px;margin:18px 0 10px;padding:10px 14px;border-radius:var(--r10);font-size:12px;font-weight:800;letter-spacing:.3px;text-transform:uppercase}
+.cat-divider.maint{background:rgba(13,148,136,.1);border:1px solid rgba(13,148,136,.25);color:#0d9488}
+.cat-divider.hosp{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.25);color:#8b5cf6}
+.cat-divider-line{flex:1;height:1px;background:currentColor;opacity:.2}
+.cat-score{font-size:11px;opacity:.8}
+
+#cl-secs{display:grid;gap:8px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--r12);overflow:hidden}
+.sc.complete{border-color:rgba(34,197,94,.3)}
+.sc-hdr{padding:10px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none;transition:background .15s}
+.sc-hdr:hover{background:var(--card2)}
+.sc-hdr.complete{background:rgba(34,197,94,.04)}
+.sc-left{display:flex;align-items:center;gap:8px}
+.sc-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0}
+.sc-dot.done{background:var(--green)}
+.sc-name{font-weight:700;font-size:12px;color:var(--text)}
+.sc-cnt{font-size:9px;color:var(--muted);margin-top:1px}
+.sc-right{display:flex;align-items:center;gap:8px}
+.sc-pct{font-size:13px;font-weight:900}
+.sc-grade{font-size:8px;opacity:.8}
+.mini-bg{width:42px;background:var(--card2);border-radius:8px;height:4px;overflow:hidden;border:1px solid var(--border)}
+.mini-fill{height:100%;border-radius:8px;transition:width .3s}
+.chev{color:var(--muted);font-size:10px;transition:transform .2s;font-style:normal}
+.chev.closed{transform:rotate(180deg)}
+.sc-body{border-top:1px solid var(--border);display:none}
+.sc-body.open{display:block}
+.cr{padding:7px 14px;display:flex;align-items:center;gap:8px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .12s}
+.cr:hover{background:var(--card2)}
+.cr.ck{background:rgba(34,197,94,.04)}
+.cr:last-of-type{border-bottom:none}
+.cb{width:16px;height:16px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--card2);border:1.5px solid var(--muted);transition:all .2s}
+.cb.ck{background:var(--green);border-color:var(--green)}
+.ct{color:#fff;font-size:9px;font-weight:900;display:none}
+.cb.ck .ct{display:block}
+.cr-text{font-size:12px;color:var(--sub);flex:1;line-height:1.4;transition:all .2s}
+.cr-text.ck{color:#86efac;text-decoration:line-through;opacity:.7}
+.cr-status{font-size:9px;color:var(--muted);flex-shrink:0;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:1px 7px;transition:all .2s}
+.cr-status.ck{color:var(--green);border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.06)}
+.sc-acts{padding:6px 14px;display:flex;gap:5px;background:var(--card2);border-top:1px solid var(--border)}
+.act{font-size:10px;padding:3px 9px;border-radius:var(--r6);cursor:pointer;font-weight:600;font-family:inherit;transition:all .2s;border:1px solid var(--border);background:var(--card3);color:var(--sub)}
+.act.ca:hover{background:rgba(34,197,94,.12);color:var(--green);border-color:rgba(34,197,94,.3)}
+.act.ua:hover{background:rgba(239,68,68,.1);color:var(--red);border-color:rgba(239,68,68,.2)}
+#cl-scorecard{margin-top:14px;background:var(--card);border:1px solid var(--goldRim);border-radius:var(--r16);padding:16px}
+.sc-title{color:var(--gold);font-size:12px;font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px}
+#sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:7px;margin-bottom:12px}
+.score-box{background:var(--card2);border-radius:var(--r10);padding:11px;text-align:center;border:1px solid var(--border)}
+.score-box.hi{background:var(--goldDim);border:1px solid var(--goldRim)}
+.score-box.cat-m{background:rgba(13,148,136,.08);border:1px solid rgba(13,148,136,.25)}
+.score-box.cat-h{background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.25)}
+.sb-pct{font-size:21px;font-weight:900}
+.score-box.hi .sb-pct{font-size:26px}
+.sb-lbl{font-size:9px;color:var(--muted);margin-top:1px}
+.sb-grade{font-size:9px;font-weight:700;margin-top:1px}
+.sb-count{font-size:8px;color:var(--muted);margin-top:1px}
+#grade-legend{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.gl{display:flex;align-items:center;gap:3px;font-size:9px;color:var(--muted)}
+.gldot{width:6px;height:6px;border-radius:2px}
+
+/* OPS — always English, no lang switching */
+#ops-main{max-width:1400px;margin:0 auto;padding:14px 16px 32px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r16);padding:14px;margin-bottom:10px}
+.card-hdr{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.ctitle{font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.4px}
+.id-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:540px){.id-grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:5px}
+.flabel{font-size:10px;color:var(--sub);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.finput,.fselect{background:var(--inputBg);border:1px solid var(--border);border-radius:var(--r10);padding:8px 12px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+.finput:focus,.fselect:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.1)}
+.fselect option{background:var(--inputBg)}
+.eng-note{font-size:10px;color:var(--teal);background:rgba(13,148,136,.08);border:1px solid rgba(13,148,136,.2);border-radius:var(--r6);padding:4px 10px;display:inline-block}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:7px}
+.add-btn{display:flex;align-items:center;gap:5px;background:rgba(34,197,94,.09);color:var(--green);border:1px solid rgba(34,197,94,.22);border-radius:var(--r8);padding:6px 12px;cursor:pointer;font-weight:700;font-size:11px;font-family:'DM Sans',sans-serif;transition:all .2s}
+.add-btn:hover{background:rgba(34,197,94,.16)}
+.row-count{font-size:10px;color:var(--muted)}
+.tbl-scroll{overflow-x:auto;border-radius:var(--r12);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;min-width:900px}
+thead tr{background:var(--tblHead)}
+th{padding:7px 9px;text-align:left;font-size:9px;font-weight:700;color:var(--gold);letter-spacing:.4px;text-transform:uppercase;border-bottom:1px solid var(--goldRim);white-space:nowrap;font-family:'DM Sans',sans-serif}
+tbody tr{background:var(--tblRow);border-bottom:1px solid var(--border);transition:background .12s}
+tbody tr:hover{background:var(--card2)}
+tbody tr:nth-child(even){background:var(--tblRowAlt)}
+td{padding:4px 7px;vertical-align:middle}
+td input[type=date],td select,td textarea{background:transparent;border:1px solid transparent;border-radius:var(--r6);color:var(--text);font-size:11px;font-family:'DM Sans',sans-serif;padding:3px 5px;width:100%;outline:none;transition:border-color .2s,background .2s}
+td input[type=date]:focus,td select:focus,td textarea:focus{border-color:var(--gold);background:rgba(201,168,76,.05)}
+td select option{background:var(--inputBg)}
+td textarea{resize:vertical;min-height:28px;max-height:60px}
+.rn{font-size:10px;color:var(--muted);font-weight:700;text-align:center}
+.del-btn{background:rgba(239,68,68,.07);color:var(--red);border:1px solid rgba(239,68,68,.18);border-radius:var(--r6);padding:3px 8px;cursor:pointer;font-size:11px;transition:all .2s}
+.del-btn:hover{background:rgba(239,68,68,.18)}
+.photo-cell{display:flex;flex-direction:column;align-items:center;gap:3px}
+.photo-thumb{width:40px;height:40px;border-radius:var(--r6);object-fit:cover;border:1px solid var(--border);cursor:pointer;transition:transform .2s}
+.photo-thumb:hover{transform:scale(1.08)}
+.photo-ph{width:40px;height:40px;border-radius:var(--r6);background:var(--card2);border:1.5px dashed var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:9px;font-weight:700;color:var(--muted);transition:all .2s;text-align:center;line-height:1.3}
+.photo-ph:hover{border-color:var(--gold);color:var(--gold)}
+.photo-inp{display:none}
+
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card3);border:1px solid var(--goldRim);color:var(--gold2);padding:8px 20px;border-radius:30px;font-size:12px;font-weight:700;z-index:9999;transition:transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#footer{text-align:center;padding:18px 16px 12px;color:var(--muted);font-size:11px}
+#footer b{color:var(--gold)}
+
+@media(max-width:768px){
+  .hdr-wrap{flex-wrap:wrap;padding:6px 0;min-height:auto}
+  .hdr-right{gap:5px}
+  .lb,.tb,.mt{padding:4px 7px;font-size:10px}
+  .xbtn{padding:6px 11px;font-size:11px}
+  #cl-main,#ops-main{padding:10px 10px 24px}
+  .card{padding:12px}
+  .lang-bar{flex-wrap:wrap}
+}
+</style>
+</head>
+<body class="theme-dark ar-font">
+<div id="app">
+
+<!-- HEADER -->
+<div id="header">
+  <div class="hdr-wrap">
+    <div class="hdr-brand">
+      <div class="hdr-square"></div>
+      <div>
+        <div class="hdr-title" id="hdr-title">نظام إدارة المرفق</div>
+        <div class="hdr-sub" id="hdr-sub">قائمة الفحص اليومي وسجل العمليات</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="main-tabs">
+        <button class="mt on" id="mt-cl" onclick="setMainTab('cl')"><span id="mt-cl-lbl">قائمة الفحص</span></button>
+        <button class="mt" id="mt-ops" onclick="setMainTab('ops')"><span id="mt-ops-lbl">سجل العمليات</span></button>
+      </div>
+      <div class="lang-bar">
+        <button class="lb on" onclick="setLang('ar')">AR</button>
+        <button class="lb" onclick="setLang('en')">EN</button>
+        <button class="lb" onclick="setLang('fil')">FIL</button>
+        <button class="lb" onclick="setLang('hi')">HI</button>
+        <button class="lb" onclick="setLang('bn')">BN</button>
+        <button class="lb" onclick="setLang('ne')">NE</button>
+      </div>
+      <div class="theme-bar">
+        <button class="tb on" onclick="setTheme('dark')" id="tb-dark"><span id="th-dark-lbl">Dark</span></button>
+        <button class="tb" onclick="setTheme('medium')" id="tb-medium"><span id="th-med-lbl">Medium</span></button>
+        <button class="tb" onclick="setTheme('light')" id="tb-light"><span id="th-light-lbl">Light</span></button>
+      </div>
+      <button class="xbtn" onclick="exportPDF()"><span id="btn-export">Export PDF</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE BAR -->
+<div id="save-bar" class="show">
+  <div class="sb-inner">
+    <div id="save-status"><span id="save-dot"></span><span id="save-txt">Loading...</span></div>
+    <div class="sb-actions">
+      <button class="sb-btn sb-csv" onclick="exportCSV()"><span class="lbl-csv">Export CSV</span></button>
+      <button class="sb-btn sb-reset" onclick="confirmReset()"><span class="lbl-reset">New Day</span></button>
+      <button class="sb-btn sb-log" onclick="toggleLog()"><span class="lbl-log">Day Log</span></button>
+      <button class="sb-btn sb-close" onclick="closeDay()"><span class="lbl-close">Close Day</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- LOG PANEL -->
+<div id="log-panel">
+  <div class="lp-inner">
+    <div class="lp-hdr">
+      <div class="lp-title" id="lp-title">Previous Days Log</div>
+      <button class="lp-close" onclick="toggleLog()">X</button>
+    </div>
+    <div id="log-list"></div>
+  </div>
+</div>
+
+<!-- CHECKLIST SECTION -->
+<div class="pagesec active" id="sec-cl">
+  <div id="cl-main">
+    <div class="cl-stats-bar">
+      <div class="cl-stat hi">
+        <div class="cl-stat-n" id="cl-pct" style="color:var(--gold)">0%</div>
+        <div class="cl-stat-l" id="lbl-overall">Overall</div>
+      </div>
+      <div class="cl-stat blue">
+        <div class="cl-stat-n" id="cl-maint-pct" style="color:#0d9488">0%</div>
+        <div class="cl-stat-l" id="lbl-maint-pct">Maintenance</div>
+      </div>
+      <div class="cl-stat purple">
+        <div class="cl-stat-n" id="cl-hosp-pct" style="color:#8b5cf6">0%</div>
+        <div class="cl-stat-l" id="lbl-hosp-pct">Hospitality</div>
+      </div>
+      <div class="cl-stat">
+        <div class="cl-stat-n" id="cl-grade" style="color:var(--green);font-size:13px">—</div>
+        <div class="cl-stat-l" id="lbl-rating">Rating</div>
+      </div>
+      <button class="sum-btn" id="sum-btn" onclick="toggleSum()">Summary</button>
+    </div>
+    <div id="cl-prog-bg"><div id="cl-prog"></div></div>
+    <div id="cl-prog-lbl"><span id="lbl-done">0 of 0 completed</span><span id="lbl-remain">0 remaining</span></div>
+    <div id="sum-panel">
+      <div class="sum-title" id="lbl-sum-title">Detailed Performance Summary</div>
+      <div id="sum-grid"></div>
+    </div>
+    <div id="cl-secs"></div>
+    <div id="cl-scorecard">
+      <div class="sc-title" id="lbl-scorecard">Final Score Card</div>
+      <div id="sc-grid"></div>
+      <div id="grade-legend"></div>
+    </div>
+  </div>
+</div>
+
+<!-- OPS SECTION — ALWAYS ENGLISH -->
+<div class="pagesec" id="sec-ops">
+  <div id="ops-main">
+    <div class="card">
+      <div class="card-hdr">
+        <span class="ctitle" id="lbl-ops-identity">Executor Identity</span>
+      </div>
+      <div class="id-grid">
+        <div class="field">
+          <label class="flabel" id="lbl-ops-name">Full Name</label>
+          <input type="text" class="finput" id="emp-name" placeholder="First — Father — Family Name">
+        </div>
+        <div class="field">
+          <label class="flabel" id="lbl-ops-floor">Location / Floor</label>
+          <select class="fselect" id="floor-sel">
+            <option value="">— Select Floor —</option>
+            <option value="B2">Basement 2</option>
+            <option value="B1">Basement 1</option>
+            <option value="GF">Ground Floor</option>
+            <option value="1F">1st Floor</option>
+            <option value="2F">2nd Floor</option>
+            <option value="RF">Roof</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="ctitle" id="lbl-ops-table">Operations Table</span></div>
+      <div class="toolbar">
+        <button class="add-btn" onclick="addRow()">+ <span id="btn-add">Add Row</span></button>
+        <span class="row-count" id="row-count">0 operations</span>
+      </div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr>
+            <th style="width:32px">#</th>
+            <th id="th-req">Requestor</th>
+            <th id="th-type">Type</th>
+            <th id="th-sub">Sub-Category</th>
+            <th id="th-desc">Description</th>
+            <th id="th-stat">Status</th>
+            <th id="th-date">Date</th>
+            <th id="th-photo">Photo</th>
+            <th style="width:36px"></th>
+          </tr></thead>
+          <tbody id="tbl-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="footer">Created by <b>Eng. Faris Almutairi</b> — Facility Management System</div>
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   CHECKLIST DATA — two top-level categories
+═══════════════════════════════════════════════════ */
+const MAINT_DATA = [
+  {id:'hvac',
+   ar:'أنظمة التكييف والتهوية (HVAC)', en:'HVAC Systems',
+   fil:'HVAC Systems', hi:'HVAC प्रणाली', bn:'HVAC সিস্টেম', ne:'HVAC प्रणाली',
+   items:[
+    {ar:'فحص وحدات التكييف المركزية وقراءة مؤشرات الضغط',en:'Inspect central AC units and read pressure gauges',hi:'केंद्रीय AC इकाइयों का निरीक्षण करें और प्रेशर गेज पढ़ें',fil:'Suriin ang central AC units at basahin ang pressure gauges',bn:'কেন্দ্রীয় AC ইউনিট পরীক্ষা করুন এবং প্রেশার গেজ পড়ুন',ne:'केन्द्रीय AC युनिट जाँच गर्नुहोस् र प्रेशर गेज पढ्नुहोस्'},
+    {ar:'التحقق من درجات الحرارة في غرف الخوادم (18-24°C)',en:'Verify temperature in server/IT rooms (18-24°C)',hi:'सर्वर/IT कमरों में तापमान जाँचें (18-24°C)',fil:'Suriin ang temperatura sa server/IT rooms (18-24°C)',bn:'সার্ভার/IT রুমে তাপমাত্রা যাচাই করুন (18-24°C)',ne:'सर्भर/IT कोठामा तापक्रम जाँच गर्नुहोस् (18-24°C)'},
+    {ar:'فحص مضخات المياه الباردة والساخنة',en:'Inspect chilled and hot water pumps',hi:'ठंडे और गर्म पानी के पंपों का निरीक्षण करें',fil:'Suriin ang chilled at hot water pumps',bn:'ঠান্ডা ও গরম পানির পাম্প পরীক্ষা করুন',ne:'चिसो र तातो पानीका पम्पहरू जाँच गर्नुहोस्'},
+    {ar:'التحقق من عمل مستشعرات الحرارة والرطوبة',en:'Check temperature and humidity sensors',hi:'तापमान और आर्द्रता सेंसर जाँचें',fil:'Suriin ang temperature at humidity sensors',bn:'তাপমাত্রা ও আর্দ্রতা সেন্সর পরীক্ষা করুন',ne:'तापक्रम र आर्द्रता सेन्सरहरू जाँच गर्नुहोस्'},
+    {ar:'التحقق من عمل وحدات التهوية في المستودعات',en:'Verify ventilation units in warehouses',hi:'गोदामों में वेंटिलेशन इकाइयाँ जाँचें',fil:'Suriin ang ventilation units sa mga bodega',bn:'গুদামে ভেন্টিলেশন ইউনিট যাচাই করুন',ne:'गोदाममा भेन्टिलेशन युनिटहरू जाँच गर्नुहोस्'},
+    {ar:'مراجعة سجلات أنظمة BMS للإنذارات',en:'Review BMS system logs for alarms',hi:'अलार्म के लिए BMS सिस्टम लॉग की समीक्षा करें',fil:'Suriin ang BMS system logs para sa mga alarm',bn:'অ্যালার্মের জন্য BMS সিস্টেম লগ পর্যালোচনা করুন',ne:'BMS प्रणाली लगहरू समीक्षा गर्नुहोस्'},
+    {ar:'التحقق من عمل التكييف في مواقف B1 وB2',en:'Verify AC operation in parking B1 and B2',hi:'पार्किंग B1 और B2 में AC संचालन जाँचें',fil:'Suriin ang AC operation sa parking B1 at B2',bn:'পার্কিং B1 ও B2-এ AC অপারেশন যাচাই করুন',ne:'पार्किङ B1 र B2 मा AC सञ्चालन जाँच गर्नुहोस्'},
+  ]},
+  {id:'elec',
+   ar:'الأنظمة الكهربائية', en:'Electrical Systems',
+   fil:'Electrical Systems', hi:'विद्युत प्रणाली', bn:'বৈদ্যুতিক সিস্টেম', ne:'विद्युतीय प्रणाली',
+   items:[
+    {ar:'فحص لوحات الكهرباء الرئيسية في الدور',en:'Inspect main electrical panels on floor',hi:'फ्लोर पर मुख्य विद्युत पैनलों का निरीक्षण करें',fil:'Suriin ang pangunahing electrical panels sa floor',bn:'ফ্লোরে মূল বৈদ্যুতিক প্যানেল পরীক্ষা করুন',ne:'तलामा मुख्य विद्युतीय प्यानलहरू जाँच गर्नुहोस्'},
+    {ar:'التحقق من مستوى شحن بطاريات UPS',en:'Check UPS battery charge levels',hi:'UPS बैटरी चार्ज स्तर जाँचें',fil:'Suriin ang UPS battery charge levels',bn:'UPS ব্যাটারি চার্জ স্তর পরীক্ষা করুন',ne:'UPS ब्याट्री चार्ज स्तर जाँच गर्नुहोस्'},
+    {ar:'التحقق من مؤشرات الطاقة في غرف IT',en:'Verify power indicators in IT rooms',hi:'IT कमरों में पावर इंडिकेटर जाँचें',fil:'Suriin ang power indicators sa IT rooms',bn:'IT রুমে পাওয়ার ইন্ডিকেটর যাচাই করুন',ne:'IT कोठाहरूमा पावर सूचकहरू जाँच गर्नुहोस्'},
+    {ar:'فحص الإضاءة في مواقف السيارات B1 وB2',en:'Check lighting in parking B1 and B2',hi:'पार्किंग B1 और B2 में प्रकाश जाँचें',fil:'Suriin ang ilaw sa parking B1 at B2',bn:'পার্কিং B1 ও B2-এ আলো পরীক্ষা করুন',ne:'पार्किङ B1 र B2 मा बत्ती जाँच गर्नुहोस्'},
+    {ar:'التحقق من عمل أنظمة التحكم في الإضاءة الذكية',en:'Verify smart lighting control systems',hi:'स्मार्ट लाइटिंग कंट्रोल सिस्टम जाँचें',fil:'Suriin ang smart lighting control systems',bn:'স্মার্ট লাইটিং কন্ট্রোল সিস্টেম যাচাই করুন',ne:'स्मार्ट लाइटिङ नियन्त्रण प्रणाली जाँच गर्नुहोस्'},
+    {ar:'فحص جميع مفاتيح الطوارئ',en:'Inspect all emergency switches',hi:'सभी आपातकालीन स्विच का निरीक्षण करें',fil:'Suriin ang lahat ng emergency switches',bn:'সকল ইমার্জেন্সি সুইচ পরীক্ষা করুন',ne:'सबै आपतकालीन स्विचहरू जाँच गर्नुहोस्'},
+  ]},
+  {id:'fire',
+   ar:'أنظمة الحماية من الحريق', en:'Fire Protection Systems',
+   fil:'Fire Protection Systems', hi:'अग्नि सुरक्षा प्रणाली', bn:'অগ্নি সুরক্ষা সিস্টেম', ne:'आगो सुरक्षा प्रणाली',
+   items:[
+    {ar:'التحقق من عمل لوحات الإنذار المركزية',en:'Verify central alarm panel operation',hi:'केंद्रीय अलार्म पैनल संचालन जाँचें',fil:'Suriin ang operasyon ng central alarm panel',bn:'কেন্দ্রীয় অ্যালার্ম প্যানেলের কার্যক্রম যাচাই করুন',ne:'केन्द्रीय अलार्म प्यानल सञ्चालन जाँच गर्नुहोस्'},
+    {ar:'فحص أبواب الحريق وآلية إغلاقها التلقائي',en:'Check fire doors and auto-close mechanism',hi:'अग्नि दरवाजे और स्वतः बंद तंत्र जाँचें',fil:'Suriin ang fire doors at auto-close mechanism',bn:'ফায়ার ডোর ও অটো-ক্লোজ মেকানিজম পরীক্ষা করুন',ne:'आगो ढोका र स्वत: बन्द संयन्त्र जाँच गर्नुहोस्'},
+    {ar:'التحقق من إضاءة لافتات مخارج الطوارئ',en:'Verify emergency exit sign illumination',hi:'आपातकालीन निकास साइन की रोशनी जाँचें',fil:'Suriin ang ilaw ng emergency exit signs',bn:'ইমার্জেন্সি এক্সিট সাইনের আলো যাচাই করুন',ne:'आपतकालीन निकास संकेतको प्रकाश जाँच गर्नुहोस्'},
+    {ar:'التحقق من خلو مسارات الإخلاء من العوائق',en:'Verify evacuation routes are clear of obstacles',hi:'निकासी मार्ग बाधाओं से मुक्त हैं, जाँचें',fil:'Suriin na walang harang ang mga evacuation routes',bn:'ইভাকুয়েশন রুট বাধামুক্ত আছে কিনা যাচাই করুন',ne:'निकासी मार्गहरू अवरोधमुक्त छन् भनी जाँच गर्नुहोस्'},
+  ]},
+  {id:'sec',
+   ar:'أنظمة الأمن والمراقبة', en:'Security & Surveillance',
+   fil:'Security & Surveillance', hi:'सुरक्षा एवं निगरानी', bn:'নিরাপত্তা ও নজরদারি', ne:'सुरक्षा र निगरानी',
+   items:[
+    {ar:'التحقق من عمل جميع كاميرات المراقبة CCTV',en:'Verify all CCTV cameras are operational',hi:'सभी CCTV कैमरे चालू हैं, जाँचें',fil:'Suriin na gumagana ang lahat ng CCTV cameras',bn:'সকল CCTV ক্যামেরা চালু আছে কিনা যাচাই করুন',ne:'सबै CCTV क्यामेराहरू सञ्चालनमा छन् भनी जाँच गर्नुहोस्'},
+    {ar:'فحص أنظمة التحكم في الدخول',en:'Inspect access control systems',hi:'एक्सेस कंट्रोल सिस्टम का निरीक्षण करें',fil:'Suriin ang access control systems',bn:'অ্যাক্সেস কন্ট্রোল সিস্টেম পরীক্ষা করুন',ne:'पहुँच नियन्त्रण प्रणाली जाँच गर्नुहोस्'},
+    {ar:'التحقق من عمل بوابات المواقف B1 وB2',en:'Verify parking gate operations B1 and B2',hi:'पार्किंग गेट संचालन B1 और B2 जाँचें',fil:'Suriin ang parking gate operations B1 at B2',bn:'পার্কিং গেট অপারেশন B1 ও B2 যাচাই করুন',ne:'पार्किङ गेट सञ्चालन B1 र B2 जाँच गर्नुहोस्'},
+    {ar:'فحص الإضاءة الأمنية في المحيط الخارجي',en:'Check perimeter security lighting',hi:'परिधि सुरक्षा प्रकाश जाँचें',fil:'Suriin ang perimeter security lighting',bn:'পরিধি নিরাপত্তা আলো পরীক্ষা করুন',ne:'परिधि सुरक्षा प्रकाश जाँच गर्नुहोस्'},
+  ]},
+  {id:'it',
+   ar:'غرف IT والبنية التحتية', en:'IT Rooms & Infrastructure',
+   fil:'IT Rooms & Infrastructure', hi:'IT कमरे और बुनियादी ढाँचा', bn:'IT রুম ও অবকাঠামো', ne:'IT कोठा र पूर्वाधार',
+   items:[
+    {ar:'فحص درجة حرارة غرف الخوادم (18-24°C)',en:'Check server room temperature (18-24°C)',hi:'सर्वर रूम तापमान जाँचें (18-24°C)',fil:'Suriin ang temperatura ng server room (18-24°C)',bn:'সার্ভার রুম তাপমাত্রা পরীক্ষা করুন (18-24°C)',ne:'सर्भर कोठा तापक्रम जाँच गर्नुहोस् (18-24°C)'},
+    {ar:'التحقق من عمل أنظمة التبريد المخصصة لغرف IT',en:'Verify dedicated cooling systems in IT rooms',hi:'IT कमरों में समर्पित कूलिंग सिस्टम जाँचें',fil:'Suriin ang dedicated cooling systems sa IT rooms',bn:'IT রুমে ডেডিকেটেড কুলিং সিস্টেম যাচাই করুন',ne:'IT कोठाहरूमा समर्पित शीतलन प्रणाली जाँच गर्नुहोस्'},
+    {ar:'فحص مستوى حمل UPS ونسبة الشحن',en:'Check UPS load level and charge percentage',hi:'UPS लोड स्तर और चार्ज प्रतिशत जाँचें',fil:'Suriin ang UPS load level at charge percentage',bn:'UPS লোড স্তর ও চার্জ শতাংশ পরীক্ষা করুন',ne:'UPS भार स्तर र चार्ज प्रतिशत जाँच गर्नुहोस्'},
+    {ar:'فحص حالة الخوادم ومؤشرات التشغيل',en:'Inspect server status and operation indicators',hi:'सर्वर स्टेटस और ऑपरेशन इंडिकेटर जाँचें',fil:'Suriin ang server status at operation indicators',bn:'সার্ভার স্ট্যাটাস ও অপারেশন ইন্ডিকেটর পরীক্ষা করুন',ne:'सर्भर स्थिति र सञ्चालन सूचकहरू जाँच गर्नुहोस्'},
+    {ar:'التحقق من اشتراطات السلامة البيئية للغرف',en:'Verify environmental safety requirements',hi:'पर्यावरणीय सुरक्षा आवश्यकताएँ जाँचें',fil:'Suriin ang environmental safety requirements',bn:'পরিবেশগত সুরক্ষা প্রয়োজনীয়তা যাচাই করুন',ne:'वातावरणीय सुरक्षा आवश्यकताहरू जाँच गर्नुहोस्'},
+  ]},
+  {id:'plmb',
+   ar:'أنظمة السباكة والصرف الصحي', en:'Plumbing & Drainage',
+   fil:'Plumbing & Drainage', hi:'नलसाजी एवं जल निकासी', bn:'প্লাম্বিং ও ড্রেনেজ', ne:'नलसाजी र निकासी',
+   items:[
+    {ar:'التحقق من ضغط المياه في جميع الأدوار',en:'Check water pressure on all floors',hi:'सभी मंजिलों पर पानी का दबाव जाँचें',fil:'Suriin ang water pressure sa lahat ng floor',bn:'সকল তলায় পানির চাপ পরীক্ষা করুন',ne:'सबै तलाहरूमा पानीको चाप जाँच गर्नुहोस्'},
+    {ar:'التحقق من سلامة أنظمة الصرف الصحي',en:'Verify sanitary drainage system integrity',hi:'सैनिटरी ड्रेनेज सिस्टम की अखंडता जाँचें',fil:'Suriin ang integridad ng sanitary drainage system',bn:'স্যানিটারি ড্রেনেজ সিস্টেমের অখণ্ডতা যাচাই করুন',ne:'स्यानिटरी निकासी प्रणालीको अखण्डता जाँच गर्नुहोस्'},
+    {ar:'التحقق من عمل دورات المياه وصنابير الطوارئ',en:'Verify restrooms and emergency taps',hi:'शौचालय और आपातकालीन नल जाँचें',fil:'Suriin ang restrooms at emergency taps',bn:'রেস্টরুম ও ইমার্জেন্সি ট্যাপ যাচাই করুন',ne:'शौचालय र आपतकालीन धाराहरू जाँच गर्नुहोस्'},
+  ]},
+  {id:'elev',
+   ar:'المصاعد والسلالم الكهربائية', en:'Elevators & Escalators',
+   fil:'Elevators & Escalators', hi:'लिफ्ट एवं एस्केलेटर', bn:'লিফট ও এস্কেলেটর', ne:'लिफ्ट र एस्केलेटर',
+   items:[
+    {ar:'فحص عمل جميع المصاعد وأبوابها',en:'Inspect all elevators and their doors',hi:'सभी लिफ्ट और उनके दरवाजों का निरीक्षण करें',fil:'Suriin ang lahat ng elevator at ang kanilang mga pinto',bn:'সকল লিফট ও তাদের দরজা পরীক্ষা করুন',ne:'सबै लिफ्ट र तिनीहरूका ढोकाहरू जाँच गर्नुहोस्'},
+    {ar:'التحقق من عمل مصاعد الطوارئ والخدمة',en:'Verify emergency and service elevators',hi:'आपातकालीन और सेवा लिफ्ट जाँचें',fil:'Suriin ang emergency at service elevators',bn:'ইমার্জেন্সি ও সার্ভিস লিফট যাচাই করুন',ne:'आपतकालीन र सेवा लिफ्टहरू जाँच गर्नुहोस्'},
+    {ar:'فحص نظام اتصال الطوارئ داخل المصاعد',en:'Check emergency communication system inside elevators',hi:'लिफ्ट के अंदर आपातकालीन संचार प्रणाली जाँचें',fil:'Suriin ang emergency communication system sa loob ng elevator',bn:'লিফটের ভেতরে ইমার্জেন্সি কমিউনিকেশন সিস্টেম পরীক্ষা করুন',ne:'लिफ्ट भित्रको आपतकालीन सञ्चार प्रणाली जाँच गर्नुहोस्'},
+    {ar:'التحقق من عمل المصاعد الخاصة بكبار الشخصيات VIP',en:'Verify VIP dedicated elevator operation',hi:'VIP समर्पित लिफ्ट संचालन जाँचें',fil:'Suriin ang operasyon ng VIP dedicated elevator',bn:'VIP ডেডিকেটেড লিফটের কার্যক্রম যাচাই করুন',ne:'VIP समर्पित लिफ्ट सञ्चालन जाँच गर्नुहोस्'},
+  ]},
+  {id:'park',
+   ar:'مواقف السيارات (B1 وB2)', en:'Parking Areas (B1 & B2)',
+   fil:'Parking Areas (B1 & B2)', hi:'पार्किंग क्षेत्र (B1 और B2)', bn:'পার্কিং এলাকা (B1 ও B2)', ne:'पार्किङ क्षेत्र (B1 र B2)',
+   items:[
+    {ar:'فحص أنظمة التهوية في مواقف B1 وB2',en:'Inspect ventilation systems in B1 and B2',hi:'B1 और B2 में वेंटिलेशन सिस्टम जाँचें',fil:'Suriin ang ventilation systems sa B1 at B2',bn:'B1 ও B2-এ ভেন্টিলেশন সিস্টেম পরীক্ষা করুন',ne:'B1 र B2 मा भेन्टिलेशन प्रणाली जाँच गर्नुहोस्'},
+    {ar:'فحص بوابات الدخول والخروج وأنظمة التحكم',en:'Inspect entry/exit gates and control systems',hi:'प्रवेश/निकास गेट और नियंत्रण प्रणाली जाँचें',fil:'Suriin ang entry/exit gates at control systems',bn:'প্রবেশ/বের হওয়ার গেট ও নিয়ন্ত্রণ ব্যবস্থা পরীক্ষা করুন',ne:'प्रवेश/बाहिरी ढोका र नियन्त्रण प्रणाली जाँच गर्नुहोस्'},
+    {ar:'التحقق من كاميرات المراقبة في المواقف',en:'Verify surveillance cameras in parking',hi:'पार्किंग में निगरानी कैमरे जाँचें',fil:'Suriin ang surveillance cameras sa parking',bn:'পার্কিংয়ে সার্ভেইলেন্স ক্যামেরা যাচাই করুন',ne:'पार्किङमा निगरानी क्यामेराहरू जाँच गर्नुहोस्'},
+    {ar:'فحص إضاءة المواقف وضمان كفاءتها',en:'Check parking lighting efficiency',hi:'पार्किंग प्रकाश दक्षता जाँचें',fil:'Suriin ang kahusayan ng parking lighting',bn:'পার্কিং আলোর দক্ষতা পরীক্ষা করুন',ne:'पार्किङ प्रकाशको दक्षता जाँच गर्नुहोस्'},
+    {ar:'فحص أنظمة إطفاء الحريق في المواقف',en:'Inspect fire suppression systems in parking',hi:'पार्किंग में अग्निशामक प्रणाली जाँचें',fil:'Suriin ang fire suppression systems sa parking',bn:'পার্কিংয়ে অগ্নি দমন সিস্টেম পরীক্ষা করুন',ne:'पार्किङमा आगो दमन प्रणाली जाँच गर्नुहोस्'},
+  ]},
+  {id:'ware',
+   ar:'المستودعات وغرف التخزين', en:'Warehouses & Storage Rooms',
+   fil:'Warehouses & Storage Rooms', hi:'गोदाम एवं भंडारण कक्ष', bn:'গুদাম ও স্টোরেজ রুম', ne:'गोदाम र भण्डारण कोठा',
+   items:[
+    {ar:'فحص أنظمة التهوية في المستودعات',en:'Inspect ventilation systems in warehouses',hi:'गोदामों में वेंटिलेशन सिस्टम जाँचें',fil:'Suriin ang ventilation systems sa mga bodega',bn:'গুদামে ভেন্টিলেশন সিস্টেম পরীক্ষা করুন',ne:'गोदामहरूमा भेन्टिलेशन प्रणाली जाँच गर्नुहोस्'},
+    {ar:'التحقق من درجة حرارة غرف التخزين الحساسة',en:'Verify temperature in sensitive storage rooms',hi:'संवेदनशील भंडारण कमरों में तापमान जाँचें',fil:'Suriin ang temperatura sa sensitive storage rooms',bn:'সংবেদনশীল স্টোরেজ রুমে তাপমাত্রা যাচাই করুন',ne:'संवेदनशील भण्डारण कोठाहरूमा तापक्रम जाँच गर्नुहोस्'},
+    {ar:'فحص أنظمة الحريق الخاصة بالمستودعات',en:'Inspect warehouse-specific fire systems',hi:'गोदाम-विशिष्ट अग्नि प्रणाली जाँचें',fil:'Suriin ang fire systems ng bodega',bn:'গুদাম-নির্দিষ্ট অগ্নি সিস্টেম পরীক্ষা করুন',ne:'गोदाम-विशिष्ट आगो प्रणाली जाँच गर्नुहोस्'},
+    {ar:'التحقق من سلامة مسارات الطوارئ',en:'Verify emergency pathway integrity',hi:'आपातकालीन मार्ग की अखंडता जाँचें',fil:'Suriin ang integridad ng emergency pathway',bn:'ইমার্জেন্সি পথের অখণ্ডতা যাচাই করুন',ne:'आपतकालीन मार्गको अखण्डता जाँच गर्नुहोस्'},
+    {ar:'فحص أقفال وأنظمة تحكم الدخول للمستودعات',en:'Check warehouse locks and access control',hi:'गोदाम के ताले और पहुँच नियंत्रण जाँचें',fil:'Suriin ang warehouse locks at access control',bn:'গুদামের তালা ও অ্যাক্সেস কন্ট্রোল পরীক্ষা করুন',ne:'गोदाम तालाहरू र पहुँच नियन्त्रण जाँच गर्नुहोस्'},
+    {ar:'التحقق من عدم وجود تسربات مياه أو رطوبة مفرطة',en:'Check for water leaks or excessive humidity',hi:'पानी के रिसाव या अत्यधिक आर्द्रता की जाँच करें',fil:'Suriin ang water leaks o labis na humidity',bn:'পানি লিক বা অতিরিক্ত আর্দ্রতা পরীক্ষা করুন',ne:'पानी चुहावट वा अत्यधिक आर्द्रता जाँच गर्नुहोस्'},
+  ]},
+  {id:'civ',
+   ar:'الأعمال المدنية والبنية الإنشائية', en:'Civil & Structural Works',
+   fil:'Civil & Structural Works', hi:'नागरिक एवं संरचनात्मक कार्य', bn:'সিভিল ও স্ট্রাকচারাল কাজ', ne:'सिभिल र संरचनात्मक कार्य',
+   items:[
+    {ar:'فحص حالة الأرضيات والجدران في الدور',en:'Inspect floor and wall conditions on the floor',hi:'फ्लोर पर फर्श और दीवारों की स्थिति जाँचें',fil:'Suriin ang kondisyon ng sahig at dingding sa floor',bn:'ফ্লোরে মেঝে ও দেওয়ালের অবস্থা পরীক্ষা করুন',ne:'तलामा भुइँ र भित्ताको अवस्था जाँच गर्नुहोस्'},
+    {ar:'التحقق من سلامة الأسقف والتشطيبات',en:'Verify ceiling and finishing integrity',hi:'छत और फिनिशिंग की अखंडता जाँचें',fil:'Suriin ang integridad ng ceiling at finishing',bn:'ছাদ ও ফিনিশিংয়ের অখণ্ডতা যাচাই করুন',ne:'छत र परिष्करणको अखण्डता जाँच गर्नुहोस्'},
+    {ar:'التحقق من حالة الطلاء والتشطيبات الخارجية',en:'Check exterior paint and finishing condition',hi:'बाहरी पेंट और फिनिशिंग की स्थिति जाँचें',fil:'Suriin ang kondisyon ng exterior paint at finishing',bn:'বাইরের রঙ ও ফিনিশিংয়ের অবস্থা পরীক্ষা করুন',ne:'बाहिरी रङ र परिष्करणको अवस्था जाँच गर्नुहोस्'},
+    {ar:'فحص مناطق الأسطح والتصريف',en:'Inspect roof areas and drainage',hi:'छत क्षेत्रों और जल निकासी जाँचें',fil:'Suriin ang mga roof area at drainage',bn:'ছাদ এলাকা ও ড্রেনেজ পরীক্ষা করুন',ne:'छाना क्षेत्र र निकासी जाँच गर्नुहोस्'},
+    {ar:'فحص البلاط والأرضيات في مناطق المداخل',en:'Check tiles and floors at entry areas',hi:'प्रवेश क्षेत्रों में टाइल और फर्श जाँचें',fil:'Suriin ang tiles at sahig sa entry areas',bn:'প্রবেশ এলাকায় টাইলস ও মেঝে পরীক্ষা করুন',ne:'प्रवेश क्षेत्रमा टाइल र भुइँ जाँच गर्नुहोस्'},
+  ]},
+];
+
+const HOSP_DATA = [
+  {id:'vip',
+   ar:'مناطق كبار الشخصيات (VIP)', en:'VIP Areas',
+   fil:'VIP Areas', hi:'VIP क्षेत्र', bn:'VIP এলাকা', ne:'VIP क्षेत्र',
+   items:[
+    {ar:'تنظيف وتلميع مناطق استقبال VIP بالكامل',en:'Clean and polish all VIP reception areas',hi:'सभी VIP रिसेप्शन क्षेत्रों को साफ और पॉलिश करें',fil:'Linisin at i-polish ang lahat ng VIP reception areas',bn:'সকল VIP রিসেপশন এলাকা পরিষ্কার ও পালিশ করুন',ne:'सबै VIP स्वागत क्षेत्रहरू सफा र पालिस गर्नुहोस्'},
+    {ar:'التحقق من جاهزية غرف الاجتماعات الخاصة بـ VIP',en:'Verify VIP meeting room readiness',hi:'VIP मीटिंग रूम की तैयारी जाँचें',fil:'Suriin ang kahandaan ng VIP meeting room',bn:'VIP মিটিং রুমের প্রস্তুতি যাচাই করুন',ne:'VIP बैठक कोठाको तयारी जाँच गर्नुहोस्'},
+    {ar:'توفير مستلزمات الضيافة (قهوة، ماء، تمر، مواد ترحيب)',en:'Provide hospitality supplies (coffee, water, dates, welcome items)',hi:'आतिथ्य आपूर्ति प्रदान करें (कॉफी, पानी, खजूर, स्वागत सामग्री)',fil:'Magbigay ng hospitality supplies (kape, tubig, dates, welcome items)',bn:'আতিথেয়তা সামগ্রী সরবরাহ করুন (কফি, পানি, খেজুর, স্বাগত উপকরণ)',ne:'आतिथ्य सामग्री उपलब्ध गराउनुहोस् (कफी, पानी, खजुर, स्वागत वस्तुहरू)'},
+    {ar:'فحص حالة الأثاث الخاص بمناطق VIP',en:'Inspect VIP area furniture condition',hi:'VIP क्षेत्र के फर्नीचर की स्थिति जाँचें',fil:'Suriin ang kondisyon ng furniture sa VIP area',bn:'VIP এলাকার আসবাবপত্রের অবস্থা পরীক্ষা করুন',ne:'VIP क्षेत्रको फर्निचरको अवस्था जाँच गर्नुहोस्'},
+    {ar:'ضمان نظافة وعطرة ممرات كبار الشخصيات',en:'Ensure VIP corridor cleanliness and fragrance',hi:'VIP कॉरिडोर की सफाई और सुगंध सुनिश्चित करें',fil:'Siguraduhing malinis at mabango ang VIP corridors',bn:'VIP করিডোরের পরিচ্ছন্নতা ও সুগন্ধ নিশ্চিত করুন',ne:'VIP कोरिडोरको सफाई र सुगन्ध सुनिश्चित गर्नुहोस्'},
+    {ar:'التحقق من جاهزية طاقم الاستقبال والخدمة',en:'Verify reception and service staff readiness',hi:'रिसेप्शन और सेवा कर्मचारियों की तैयारी जाँचें',fil:'Suriin ang kahandaan ng reception at service staff',bn:'রিসেপশন ও সার্ভিস স্টাফের প্রস্তুতি যাচাই করুন',ne:'स्वागत र सेवा कर्मचारीको तयारी जाँच गर्नुहोस्'},
+    {ar:'فحص جودة الإضاءة وضبطها لمناطق VIP',en:'Check and adjust lighting quality for VIP areas',hi:'VIP क्षेत्रों के लिए प्रकाश गुणवत्ता जाँचें और समायोजित करें',fil:'Suriin at i-adjust ang quality ng ilaw sa VIP areas',bn:'VIP এলাকার আলোর মান পরীক্ষা ও সমন্বয় করুন',ne:'VIP क्षेत्रका लागि प्रकाशको गुणस्तर जाँच र समायोजन गर्नुहोस्'},
+  ]},
+  {id:'lobby',
+   ar:'البهوات والمداخل الرئيسية', en:'Lobbies & Main Entrances',
+   fil:'Lobbies & Main Entrances', hi:'लॉबी एवं मुख्य प्रवेश द्वार', bn:'লবি ও মূল প্রবেশদ্বার', ne:'लबी र मुख्य प्रवेशद्वार',
+   items:[
+    {ar:'تنظيف وتلميع أرضيات البهو الرئيسي',en:'Clean and polish main lobby floors',hi:'मुख्य लॉबी फर्श साफ और पॉलिश करें',fil:'Linisin at i-polish ang main lobby floors',bn:'মূল লবির মেঝে পরিষ্কার ও পালিশ করুন',ne:'मुख्य लबी भुइँ सफा र पालिस गर्नुहोस्'},
+    {ar:'فحص حالة السجاد ومداخل البهو',en:'Check carpet and lobby entrance condition',hi:'कालीन और लॉबी प्रवेश द्वार की स्थिति जाँचें',fil:'Suriin ang kondisyon ng carpet at lobby entrance',bn:'কার্পেট ও লবি প্রবেশদ্বারের অবস্থা পরীক্ষা করুন',ne:'कार्पेट र लबी प्रवेशद्वारको अवस्था जाँच गर्नुहोस्'},
+    {ar:'تنظيف واجهات الزجاج والأبواب الأوتوماتيكية',en:'Clean glass facades and automatic doors',hi:'काँच के अग्रभाग और स्वचालित दरवाजे साफ करें',fil:'Linisin ang glass facades at automatic doors',bn:'কাচের ফ্যাসেড ও স্বয়ংক্রিয় দরজা পরিষ্কার করুন',ne:'काँचका भित्तापर्दा र स्वचालित ढोकाहरू सफा गर्नुहोस्'},
+    {ar:'التحقق من ترتيب منطقة الاستقبال',en:'Verify reception area organization',hi:'रिसेप्शन क्षेत्र की व्यवस्था जाँचें',fil:'Suriin ang organisasyon ng reception area',bn:'রিসেপশন এলাকার সংগঠন যাচাই করুন',ne:'स्वागत क्षेत्रको व्यवस्था जाँच गर्नुहोस्'},
+    {ar:'تنظيف وترتيب مناطق الانتظار',en:'Clean and arrange waiting areas',hi:'प्रतीक्षा क्षेत्रों को साफ और व्यवस्थित करें',fil:'Linisin at ayusin ang waiting areas',bn:'অপেক্ষা এলাকা পরিষ্কার ও সাজানো করুন',ne:'प्रतीक्षा क्षेत्रहरू सफा र व्यवस्थित गर्नुहोस्'},
+    {ar:'فحص حالة الأثاث وتنظيمه',en:'Check furniture condition and arrangement',hi:'फर्नीचर की स्थिति और व्यवस्था जाँचें',fil:'Suriin ang kondisyon at arrangement ng furniture',bn:'আসবাবপত্রের অবস্থা ও সজ্জা পরীক্ষা করুন',ne:'फर्निचरको अवस्था र व्यवस्था जाँच गर्नुहोस्'},
+    {ar:'تنظيف مداخل المصاعد في البهو',en:'Clean elevator entrances in lobby',hi:'लॉबी में लिफ्ट के प्रवेश द्वार साफ करें',fil:'Linisin ang elevator entrances sa lobby',bn:'লবিতে লিফটের প্রবেশদ্বার পরিষ্কার করুন',ne:'लबीमा लिफ्ट प्रवेशद्वारहरू सफा गर्नुहोस्'},
+    {ar:'التحقق من لافتات الترحيب ووضوحها',en:'Check welcome signage visibility',hi:'स्वागत साइनेज की दृश्यता जाँचें',fil:'Suriin ang visibility ng welcome signage',bn:'স্বাগত সাইনেজের দৃশ্যমানতা পরীক্ষা করুন',ne:'स्वागत साइनेजको दृश्यता जाँच गर्नुहोस्'},
+    {ar:'التحقق من روائح المبنى ومستوى العطور المستخدمة',en:'Verify building scent and fragrance levels',hi:'भवन की सुगंध और खुशबू स्तर जाँचें',fil:'Suriin ang scent at fragrance levels ng building',bn:'ভবনের সুগন্ধ ও সুবাসের মাত্রা যাচাই করুন',ne:'भवनको सुगन्ध र खुशबूको स्तर जाँच गर्नुहोस्'},
+  ]},
+  {id:'office',
+   ar:'المكاتب والأدوار الإدارية', en:'Offices & Administrative Floors',
+   fil:'Offices & Administrative Floors', hi:'कार्यालय एवं प्रशासनिक मंजिलें', bn:'অফিস ও প্রশাসনিক তলা', ne:'कार्यालय र प्रशासनिक तलाहरू',
+   items:[
+    {ar:'تنظيف جميع المكاتب في الدور الأرضي والدور الأول',en:'Clean all offices on ground and first floors',hi:'भूतल और प्रथम तल के सभी कार्यालय साफ करें',fil:'Linisin ang lahat ng opisina sa ground at first floors',bn:'গ্রাউন্ড ও প্রথম তলার সকল অফিস পরিষ্কার করুন',ne:'भूतल र प्रथम तलाका सबै कार्यालयहरू सफा गर्नुहोस्'},
+    {ar:'فرش وتنظيم أسطح المكاتب',en:'Dust and organize desk surfaces',hi:'डेस्क सतहों की धूल साफ करें और व्यवस्थित करें',fil:'Alisin ang dust at ayusin ang desk surfaces',bn:'ডেস্কের পৃষ্ঠ ঝাড়া ও সাজানো করুন',ne:'डेस्कको सतह धुलो पुछ्नुहोस् र व्यवस्थित गर्नुहोस्'},
+    {ar:'تفريغ سلال المهملات وتبطينها بأكياس جديدة',en:'Empty waste bins and replace liners',hi:'कचरे के डिब्बे खाली करें और लाइनर बदलें',fil:'I-empty ang waste bins at palitan ang liners',bn:'ময়লার বিন খালি করুন ও লাইনার পরিবর্তন করুন',ne:'फोहोरको डबल खाली गर्नुहोस् र लाइनर बदल्नुहोस्'},
+    {ar:'تنظيف وتلميع النوافذ الداخلية',en:'Clean and polish interior windows',hi:'आंतरिक खिड़कियाँ साफ और पॉलिश करें',fil:'Linisin at i-polish ang mga panloob na bintana',bn:'অভ্যন্তরীণ জানালা পরিষ্কার ও পালিশ করুন',ne:'भित्री झ्यालहरू सफा र पालिस गर्नुहोस्'},
+    {ar:'مسح وتعقيم أسطح العمل',en:'Wipe and sanitize work surfaces',hi:'कार्य सतहों को पोंछें और सैनिटाइज करें',fil:'Punasan at i-sanitize ang work surfaces',bn:'কাজের পৃষ্ঠ মুছুন ও স্যানিটাইজ করুন',ne:'काम सतहहरू पुछ्नुहोस् र स्यानिटाइज गर्नुहोस्'},
+    {ar:'تنظيم ممرات المكاتب والمسارات',en:'Organize office corridors and pathways',hi:'कार्यालय गलियारों और रास्तों को व्यवस्थित करें',fil:'Ayusin ang office corridors at pathways',bn:'অফিস করিডোর ও পথ সংগঠিত করুন',ne:'कार्यालय कोरिडोर र मार्गहरू व्यवस्थित गर्नुहोस्'},
+    {ar:'التحقق من نظافة قاعات الاجتماعات وترتيبها',en:'Verify meeting room cleanliness and arrangement',hi:'मीटिंग रूम की सफाई और व्यवस्था जाँचें',fil:'Suriin ang kalinisan at arrangement ng meeting room',bn:'মিটিং রুমের পরিচ্ছন্নতা ও সজ্জা যাচাই করুন',ne:'बैठक कोठाको सफाई र व्यवस्था जाँच गर्नुहोस्'},
+    {ar:'فحص حالة الأثاث المكتبي وإبلاغ عن التلف',en:'Inspect office furniture and report damage',hi:'कार्यालय फर्नीचर का निरीक्षण करें और क्षति की रिपोर्ट करें',fil:'Suriin ang office furniture at iulat ang anumang pinsala',bn:'অফিস আসবাবপত্র পরীক্ষা করুন ও ক্ষতির রিপোর্ট করুন',ne:'कार्यालय फर्निचर जाँच गर्नुहोस् र क्षति रिपोर्ट गर्नुहोस्'},
+    {ar:'ضمان نظافة الكبائن الزجاجية والفواصل',en:'Ensure glass partitions cleanliness',hi:'काँच के विभाजन की सफाई सुनिश्चित करें',fil:'Siguraduhing malinis ang glass partitions',bn:'কাচের পার্টিশনের পরিচ্ছন্নতা নিশ্চিত করুন',ne:'काँचका विभाजनहरूको सफाई सुनिश्चित गर्नुहोस्'},
+  ]},
+  {id:'rest',
+   ar:'دورات المياه والمرافق الصحية', en:'Restrooms & Sanitary Facilities',
+   fil:'Restrooms & Sanitary Facilities', hi:'शौचालय एवं स्वच्छता सुविधाएँ', bn:'রেস্টরুম ও স্যানিটারি সুবিধা', ne:'शौचालय र सफाई सुविधाहरू',
+   items:[
+    {ar:'تعقيم وتنظيف جميع دورات المياه في الأدوار',en:'Sanitize and clean all restrooms on all floors',hi:'सभी मंजिलों पर सभी शौचालय साफ और सैनिटाइज करें',fil:'I-sanitize at linisin ang lahat ng restroom sa lahat ng floor',bn:'সকল তলার সকল রেস্টরুম স্যানিটাইজ ও পরিষ্কার করুন',ne:'सबै तलाहरूमा सबै शौचालयहरू स्यानिटाइज र सफा गर्नुहोस्'},
+    {ar:'التحقق من توفر مستلزمات الحمام',en:'Verify restroom supplies (soap, towels, tissues)',hi:'शौचालय आपूर्ति जाँचें (साबुन, तौलिए, टिशू)',fil:'Suriin ang restroom supplies (sabon, tuwalya, tissue)',bn:'রেস্টরুম সামগ্রী যাচাই করুন (সাবান, তোয়ালে, টিস্যু)',ne:'शौचालय सामग्री जाँच गर्नुहोस् (साबुन, तौलिया, टिस्यु)'},
+    {ar:'تنظيف وتلميع المراحيض والمغاسل',en:'Clean and polish toilets and sinks',hi:'शौचालय और सिंक साफ और पॉलिश करें',fil:'Linisin at i-polish ang mga toilet at sink',bn:'টয়লেট ও সিঙ্ক পরিষ্কার ও পালিশ করুন',ne:'शौचालय र सिंकहरू सफा र पालिस गर्नुहोस्'},
+    {ar:'تنظيف وتعقيم الأرضيات والجدران',en:'Clean and disinfect floors and walls',hi:'फर्श और दीवारें साफ और कीटाणुरहित करें',fil:'Linisin at i-disinfect ang sahig at dingding',bn:'মেঝে ও দেওয়াল পরিষ্কার ও জীবাণুমুক্ত করুন',ne:'भुइँ र भित्ताहरू सफा र कीटाणुमुक्त गर्नुहोस्'},
+    {ar:'إزالة الروائح واستخدام المعطرات',en:'Eliminate odors and use air fresheners',hi:'दुर्गंध दूर करें और एयर फ्रेशनर का उपयोग करें',fil:'Alisin ang mabahong amoy at gumamit ng air freshener',bn:'দুর্গন্ধ দূর করুন ও এয়ার ফ্রেশনার ব্যবহার করুন',ne:'दुर्गन्ध हटाउनुहोस् र एयर फ्रेशनर प्रयोग गर्नुहोस्'},
+    {ar:'فحص عمل الصنابير والمجفات',en:'Check tap and hand dryer operation',hi:'नल और हैंड ड्रायर संचालन जाँचें',fil:'Suriin ang operasyon ng gripo at hand dryer',bn:'কল ও হ্যান্ড ড্রায়ারের কার্যক্রম পরীক্ষা করুন',ne:'धारा र हात सुकाउने यन्त्रको सञ्चालन जाँच गर्नुहोस्'},
+    {ar:'تنظيف المرايا وتلميعها',en:'Clean and polish mirrors',hi:'दर्पण साफ और पॉलिश करें',fil:'Linisin at i-polish ang mga salamin',bn:'আয়না পরিষ্কার ও পালিশ করুন',ne:'ऐनाहरू सफा र पालिस गर्नुहोस्'},
+    {ar:'فحص عمل الإضاءة في دورات المياه',en:'Check restroom lighting operation',hi:'शौचालय प्रकाश संचालन जाँचें',fil:'Suriin ang operasyon ng ilaw sa restroom',bn:'রেস্টরুম আলোর কার্যক্রম পরীক্ষা করুন',ne:'शौचालय प्रकाशको सञ्चालन जाँच गर्नुहोस्'},
+    {ar:'التحقق من عمل موزعات الصابون والمناشف',en:'Verify soap and towel dispensers',hi:'साबुन और तौलिया डिस्पेंसर जाँचें',fil:'Suriin ang soap at towel dispensers',bn:'সাবান ও তোয়ালে ডিসপেন্সার যাচাই করুন',ne:'साबुन र तौलिया डिस्पेन्सरहरू जाँच गर्नुहोस्'},
+    {ar:'التحقق من دورات مياه كبار الشخصيات بشكل خاص',en:'Special inspection of VIP restrooms',hi:'VIP शौचालयों का विशेष निरीक्षण',fil:'Espesyal na inspeksyon ng VIP restrooms',bn:'VIP রেস্টরুমের বিশেষ পরিদর্শন',ne:'VIP शौचालयहरूको विशेष निरीक्षण'},
+  ]},
+  {id:'kitch',
+   ar:'المطابخ والمقاصف وغرف الاستراحة', en:'Kitchens, Pantries & Break Rooms',
+   fil:'Kitchens, Pantries & Break Rooms', hi:'रसोई, पेंट्री एवं ब्रेक रूम', bn:'রান্নাঘর, প্যান্ট্রি ও ব্রেক রুম', ne:'रसोई, पेन्ट्री र विश्राम कोठा',
+   items:[
+    {ar:'تنظيف وتعقيم المطابخ ومناطق تحضير القهوة',en:'Clean and sanitize kitchens and coffee prep areas',hi:'रसोई और कॉफी तैयारी क्षेत्र साफ और सैनिटाइज करें',fil:'Linisin at i-sanitize ang mga kusina at coffee prep areas',bn:'রান্নাঘর ও কফি প্রস্তুতি এলাকা পরিষ্কার ও স্যানিটাইজ করুন',ne:'रसोई र कफी तयारी क्षेत्र सफा र स्यानिटाइज गर्नुहोस्'},
+    {ar:'تنظيف الثلاجات والمعدات الكهربائية',en:'Clean refrigerators and electrical appliances',hi:'रेफ्रिजरेटर और बिजली के उपकरण साफ करें',fil:'Linisin ang mga refrigerator at electrical appliances',bn:'রেফ্রিজারেটর ও বৈদ্যুতিক সরঞ্জাম পরিষ্কার করুন',ne:'रेफ्रिजेरेटर र विद्युतीय उपकरणहरू सफा गर्नुहोस्'},
+    {ar:'تنظيف وترتيب طاولات غرف الاستراحة',en:'Clean and arrange break room tables',hi:'ब्रेक रूम टेबल साफ और व्यवस्थित करें',fil:'Linisin at ayusin ang mga mesa sa break room',bn:'ব্রেক রুমের টেবিল পরিষ্কার ও সাজানো করুন',ne:'विश्राम कोठाका टेबलहरू सफा र व्यवस्थित गर्नुहोस्'},
+    {ar:'التحقق من توفر مستلزمات الضيافة لكل دور',en:'Verify hospitality supplies on each floor',hi:'प्रत्येक मंजिल पर आतिथ्य आपूर्ति जाँचें',fil:'Suriin ang hospitality supplies sa bawat floor',bn:'প্রতিটি তলায় আতিথেয়তা সামগ্রী যাচাই করুন',ne:'प्रत्येक तलामा आतिथ्य सामग्री जाँच गर्नुहोस्'},
+    {ar:'تنظيف الأوعية ولوازم الشرب',en:'Clean cups and drinking utensils',hi:'कप और पीने के बर्तन साफ करें',fil:'Linisin ang mga tasa at kagamitan sa pag-inom',bn:'কাপ ও পানীয় পাত্র পরিষ্কার করুন',ne:'कप र पिउने भाँडाहरू सफा गर्नुहोस्'},
+    {ar:'فحص ترتيب ونظافة مناطق القهوة والشاي',en:'Check coffee and tea area arrangement and cleanliness',hi:'कॉफी और चाय क्षेत्र की व्यवस्था और सफाई जाँचें',fil:'Suriin ang arrangement at kalinisan ng coffee at tea area',bn:'কফি ও চা এলাকার সজ্জা ও পরিচ্ছন্নতা পরীক্ষা করুন',ne:'कफी र चिया क्षेत्रको व्यवस्था र सफाई जाँच गर्नुहोस्'},
+    {ar:'التحقق من عمل الأجهزة (ماكينة قهوة، فرن، ثلاجة)',en:'Verify appliances (coffee machine, oven, fridge)',hi:'उपकरण जाँचें (कॉफी मशीन, ओवन, फ्रिज)',fil:'Suriin ang mga appliances (coffee machine, oven, fridge)',bn:'সরঞ্জাম যাচাই করুন (কফি মেশিন, ওভেন, ফ্রিজ)',ne:'उपकरणहरू जाँच गर्नुहोस् (कफी मेसिन, ओभन, फ्रिज)'},
+  ]},
+  {id:'corr',
+   ar:'الممرات والمساحات المشتركة', en:'Corridors & Common Areas',
+   fil:'Corridors & Common Areas', hi:'गलियारे एवं साझा क्षेत्र', bn:'করিডোর ও সাধারণ এলাকা', ne:'कोरिडोर र साझा क्षेत्र',
+   items:[
+    {ar:'تنظيف وتلميع أرضيات جميع الممرات',en:'Clean and polish all corridor floors',hi:'सभी गलियारे के फर्श साफ और पॉलिश करें',fil:'Linisin at i-polish ang lahat ng corridor floors',bn:'সকল করিডোরের মেঝে পরিষ্কার ও পালিশ করুন',ne:'सबै कोरिडोर भुइँहरू सफा र पालिस गर्नुहोस्'},
+    {ar:'مسح الجدران من البقع والأثر',en:'Wipe walls clean of stains and marks',hi:'दीवारों से दाग और निशान पोंछें',fil:'Punasan ang mga dingding ng mantsa at marka',bn:'দেওয়াল থেকে দাগ ও চিহ্ন মুছুন',ne:'भित्ताबाट दाग र चिह्नहरू पुछ्नुहोस्'},
+    {ar:'تنظيف وتلميع الدرابزينات والأسوار',en:'Clean and polish railings and barriers',hi:'रेलिंग और बाधाएँ साफ और पॉलिश करें',fil:'Linisin at i-polish ang mga railing at barrier',bn:'রেলিং ও ব্যারিয়ার পরিষ্কার ও পালিশ করুন',ne:'रेलिङ र अवरोधहरू सफा र पालिस गर्नुहोस्'},
+    {ar:'تنظيف لوحات الإعلانات والتوجيه',en:'Clean notice boards and directional signs',hi:'नोटिस बोर्ड और दिशात्मक संकेत साफ करें',fil:'Linisin ang mga notice board at directional signs',bn:'নোটিশ বোর্ড ও দিকনির্দেশনা চিহ্ন পরিষ্কার করুন',ne:'सूचना बोर्ड र दिशा संकेतहरू सफा गर्नुहोस्'},
+    {ar:'إزالة أي مواد أو صناديق من الممرات',en:'Remove any materials or boxes from corridors',hi:'गलियारों से सामग्री या बक्से हटाएँ',fil:'Alisin ang anumang materyales o kahon sa mga koridor',bn:'করিডোর থেকে যেকোনো সামগ্রী বা বাক্স সরান',ne:'कोरिडोरहरूबाट सामग्री वा बाकसहरू हटाउनुहोस्'},
+    {ar:'تنظيف حواف النوافذ في الممرات',en:'Clean window ledges in corridors',hi:'गलियारों में खिड़की की दहलीज साफ करें',fil:'Linisin ang window ledges sa mga koridor',bn:'করিডোরে জানালার কার্নিশ পরিষ্কার করুন',ne:'कोरिडोरमा झ्यालका किनाराहरू सफा गर्नुहोस्'},
+    {ar:'فحص نظافة مخازن الأدوات في كل طابق',en:'Check janitorial closet cleanliness on each floor',hi:'प्रत्येक मंजिल पर जनीटोरियल कोठरी की सफाई जाँचें',fil:'Suriin ang kalinisan ng janitorial closet sa bawat floor',bn:'প্রতিটি তলায় জ্যানিটোরিয়াল ক্লোজেটের পরিচ্ছন্নতা পরীক্ষা করুন',ne:'प्रत्येक तलामा सफाई कोठाको सफाई जाँच गर्नुहोस्'},
+  ]},
+  {id:'parkc',
+   ar:'نظافة مواقف السيارات (B1 وB2)', en:'Parking Cleanliness (B1 & B2)',
+   fil:'Parking Cleanliness (B1 & B2)', hi:'पार्किंग सफाई (B1 और B2)', bn:'পার্কিং পরিচ্ছন্নতা (B1 ও B2)', ne:'पार्किङ सफाई (B1 र B2)',
+   items:[
+    {ar:'كنس وتنظيف أرضيات مواقف B1 وB2',en:'Sweep and clean B1 and B2 parking floors',hi:'B1 और B2 पार्किंग फर्श बुहारें और साफ करें',fil:'Walisin at linisin ang B1 at B2 parking floors',bn:'B1 ও B2 পার্কিং মেঝে ঝাড়ু দিন ও পরিষ্কার করুন',ne:'B1 र B2 पार्किङ भुइँ बढार्नुहोस् र सफा गर्नुहोस्'},
+    {ar:'التحقق من نظافة مناطق دخول VIP في المواقف',en:'Verify cleanliness of VIP entry areas in parking',hi:'पार्किंग में VIP प्रवेश क्षेत्रों की सफाई जाँचें',fil:'Suriin ang kalinisan ng VIP entry areas sa parking',bn:'পার্কিংয়ে VIP প্রবেশ এলাকার পরিচ্ছন্নতা যাচাই করুন',ne:'पार्किङमा VIP प्रवेश क्षेत्रको सफाई जाँच गर्नुहोस्'},
+    {ar:'تنظيف عمدان وجدران المواقف من البقع',en:'Clean parking columns and walls of stains',hi:'पार्किंग स्तंभों और दीवारों से दाग साफ करें',fil:'Linisin ang parking columns at dingding ng mantsa',bn:'পার্কিং কলাম ও দেওয়াল থেকে দাগ পরিষ্কার করুন',ne:'पार्किङ स्तम्भ र भित्ताबाट दाग सफा गर्नुहोस्'},
+    {ar:'التحقق من نظافة مناطق انتظار الموظفين',en:'Check staff waiting area cleanliness',hi:'कर्मचारी प्रतीक्षा क्षेत्र की सफाई जाँचें',fil:'Suriin ang kalinisan ng staff waiting area',bn:'কর্মীদের অপেক্ষা এলাকার পরিচ্ছন্নতা পরীক্ষা করুন',ne:'कर्मचारी प्रतीक्षा क्षेत्रको सफाई जाँच गर्नुहोस्'},
+    {ar:'إزالة البقع الزيتية من الأرضيات',en:'Remove oil stains from floors',hi:'फर्श से तेल के दाग हटाएँ',fil:'Alisin ang mga mantsa ng langis sa sahig',bn:'মেঝে থেকে তেলের দাগ সরান',ne:'भुइँबाट तेलका दागहरू हटाउनुहोस्'},
+    {ar:'تنظيف لافتات وعلامات التوجيه في المواقف',en:'Clean parking signage and directional markings',hi:'पार्किंग साइनेज और दिशात्मक चिह्न साफ करें',fil:'Linisin ang parking signage at directional markings',bn:'পার্কিং সাইনেজ ও দিকনির্দেশনা চিহ্ন পরিষ্কার করুন',ne:'पार्किङ साइनेज र दिशा चिह्नहरू सफा गर्नुहोस्'},
+    {ar:'فحص نظافة بوابات الدخول والخروج',en:'Check entry/exit gate cleanliness',hi:'प्रवेश/निकास गेट की सफाई जाँचें',fil:'Suriin ang kalinisan ng entry/exit gate',bn:'প্রবেশ/বের হওয়ার গেটের পরিচ্ছন্নতা পরীক্ষা করুন',ne:'प्रवेश/बाहिरी ढोकाको सफाई जाँच गर्नुहोस्'},
+    {ar:'التحقق من خلو مسارات المشاة من الأوساخ',en:'Verify pedestrian pathways are clean and clear',hi:'पैदल मार्ग साफ और स्पष्ट हैं, जाँचें',fil:'Suriin na malinis at malinaw ang mga pedestrian pathway',bn:'পথচারী পথ পরিষ্কার ও পরিষ্কার আছে কিনা যাচাই করুন',ne:'पैदल मार्गहरू सफा र स्पष्ट छन् भनी जाँच गर्नुहोस्'},
+  ]},
+  {id:'waste',
+   ar:'إدارة النفايات', en:'Waste Management',
+   fil:'Waste Management', hi:'कचरा प्रबंधन', bn:'বর্জ্য ব্যবস্থাপনা', ne:'फोहोर व्यवस्थापन',
+   items:[
+    {ar:'جمع وإخلاء حاويات النفايات من جميع الأدوار',en:'Collect and empty waste bins on all floors',hi:'सभी मंजिलों पर कचरे के डिब्बे एकत्र करें और खाली करें',fil:'Kolektahin at i-empty ang waste bins sa lahat ng floor',bn:'সকল তলার ময়লার বিন সংগ্রহ ও খালি করুন',ne:'सबै तलाहरूमा फोहोरका डबलहरू सङ्कलन र खाली गर्नुहोस्'},
+    {ar:'الفصل الصحيح بين أنواع النفايات',en:'Properly sort waste types (paper, plastic, general)',hi:'कचरे को ठीक से छाँटें (कागज, प्लास्टिक, सामान्य)',fil:'Maayos na pag-uri-uriin ang waste (papel, plastik, pangkalahatan)',bn:'বর্জ্য সঠিকভাবে বাছাই করুন (কাগজ, প্লাস্টিক, সাধারণ)',ne:'फोहोर प्रकारहरू ठीकसँग छुट्याउनुहोस् (कागज, प्लास्टिक, सामान्य)'},
+    {ar:'تنظيف وتعقيم حاويات النفايات بعد الإخلاء',en:'Clean and sanitize bins after emptying',hi:'खाली करने के बाद डिब्बे साफ और सैनिटाइज करें',fil:'Linisin at i-sanitize ang mga bin pagkatapos i-empty',bn:'খালি করার পর বিন পরিষ্কার ও স্যানিটাইজ করুন',ne:'खाली गरेपछि डबलहरू सफा र स्यानिटाइज गर्नुहोस्'},
+    {ar:'التحقق من كمية النفايات وتنسيق جدول الإخلاء',en:'Check waste volume and coordinate collection schedule',hi:'कचरे की मात्रा जाँचें और संग्रहण कार्यक्रम समन्वय करें',fil:'Suriin ang dami ng basura at i-coordinate ang collection schedule',bn:'বর্জ্যের পরিমাণ পরীক্ষা করুন ও সংগ্রহ সময়সূচি সমন্বয় করুন',ne:'फोहोरको मात्रा जाँच गर्नुहोस् र सङ्कलन तालिका समन्वय गर्नुहोस्'},
+    {ar:'فحص وتنظيف مناطق التجميع الخارجية',en:'Inspect and clean external collection areas',hi:'बाहरी संग्रहण क्षेत्रों का निरीक्षण और सफाई करें',fil:'Suriin at linisin ang external collection areas',bn:'বাইরের সংগ্রহ এলাকা পরীক্ষা ও পরিষ্কার করুন',ne:'बाहिरी सङ्कलन क्षेत्रहरू निरीक्षण र सफा गर्नुहोस्'},
+    {ar:'ضمان الإغلاق الصحيح للحاويات لمنع الروائح',en:'Ensure bins are properly sealed to prevent odors',hi:'दुर्गंध रोकने के लिए डिब्बे ठीक से बंद हैं, सुनिश्चित करें',fil:'Siguraduhing maayos na nakaselyo ang mga bin para maiwasan ang amoy',bn:'দুর্গন্ধ রোধে বিন সঠিকভাবে সিল করা নিশ্চিত করুন',ne:'दुर्गन्ध रोक्न डबलहरू ठीकसँग बन्द छन् भनी सुनिश्चित गर्नुहोस्'},
+  ]},
+  {id:'outdoor',
+   ar:'المناطق الخارجية والمحيط', en:'Outdoor Areas & Perimeter',
+   fil:'Outdoor Areas & Perimeter', hi:'बाहरी क्षेत्र एवं परिधि', bn:'বাইরের এলাকা ও পরিধি', ne:'बाहिरी क्षेत्र र परिधि',
+   items:[
+    {ar:'تنظيف المداخل الرئيسية والأرصفة الخارجية',en:'Clean main entrances and external pavements',hi:'मुख्य प्रवेश द्वार और बाहरी फुटपाथ साफ करें',fil:'Linisin ang pangunahing pasukan at external pavements',bn:'মূল প্রবেশদ্বার ও বাইরের ফুটপাত পরিষ্কার করুন',ne:'मुख्य प्रवेशद्वार र बाहिरी फुटपाथहरू सफा गर्नुहोस्'},
+    {ar:'تنظيف ورش وتقليم النباتات والمساحات الخضراء',en:'Clean, water and trim plants and green spaces',hi:'पौधों और हरित स्थानों को साफ करें, पानी दें और छाँटें',fil:'Linisin, diligan at putulin ang mga halaman at green spaces',bn:'গাছপালা ও সবুজ জায়গা পরিষ্কার, পানি দিন ও ছাঁটুন',ne:'बिरुवा र हरित क्षेत्रहरू सफा गर्नुहोस्, पानी र काँट्नुहोस्'},
+    {ar:'فحص نظافة مناطق توقف السيارات الخارجية',en:'Check external parking area cleanliness',hi:'बाहरी पार्किंग क्षेत्र की सफाई जाँचें',fil:'Suriin ang kalinisan ng external parking area',bn:'বাহ্যিক পার্কিং এলাকার পরিচ্ছন্নতা পরীক্ষা করুন',ne:'बाहिरी पार्किङ क्षेत्रको सफाई जाँच गर्नुहोस्'},
+    {ar:'التحقق من نظافة واجهة المبنى الخارجية',en:'Verify building exterior facade cleanliness',hi:'भवन के बाहरी अग्रभाग की सफाई जाँचें',fil:'Suriin ang kalinisan ng exterior facade ng building',bn:'ভবনের বাইরের ফ্যাসেডের পরিচ্ছন্নতা যাচাই করুন',ne:'भवनको बाहिरी भित्तापर्दाको सफाई जाँच गर्नुहोस्'},
+    {ar:'فحص نظافة أعمدة الإضاءة الخارجية',en:'Check external lighting pole cleanliness',hi:'बाहरी प्रकाश खंभे की सफाई जाँचें',fil:'Suriin ang kalinisan ng external lighting poles',bn:'বাইরের আলোর খুঁটির পরিচ্ছন্নতা পরীক্ষা করুন',ne:'बाहिरी प्रकाश खम्बाहरूको सफाई जाँच गर्नुहोस्'},
+    {ar:'التحقق من نظافة مناطق التدخين المخصصة',en:'Verify designated smoking area cleanliness',hi:'निर्दिष्ट धूम्रपान क्षेत्र की सफाई जाँचें',fil:'Suriin ang kalinisan ng designated smoking area',bn:'নির্ধারিত ধূমপান এলাকার পরিচ্ছন্নতা যাচাই করুন',ne:'तोकिएको धुम्रपान क्षेत्रको सफाई जाँच गर्नुहोस्'},
+  ]},
+  {id:'spec',
+   ar:'الخدمات المتخصصة', en:'Specialized Services',
+   fil:'Specialized Services', hi:'विशेष सेवाएँ', bn:'বিশেষ সেবা', ne:'विशेष सेवाहरू',
+   items:[
+    {ar:'تعقيم مقابض الأبواب والأسطح كثيرة اللمس بالكامل',en:'Sanitize door handles and all high-touch surfaces',hi:'दरवाजे के हैंडल और सभी उच्च-स्पर्श सतहों को सैनिटाइज करें',fil:'I-sanitize ang door handles at lahat ng high-touch surfaces',bn:'দরজার হাতল ও সকল উচ্চ-স্পর্শ পৃষ্ঠ স্যানিটাইজ করুন',ne:'ढोकाका हाते र सबै धेरै छुने सतहहरू स्यानिटाइज गर्नुहोस्'},
+    {ar:'التحقق من توفر معدات النظافة وصيانتها',en:'Verify availability and maintenance of cleaning equipment',hi:'सफाई उपकरणों की उपलब्धता और रखरखाव जाँचें',fil:'Suriin ang availability at maintenance ng cleaning equipment',bn:'পরিষ্কার সরঞ্জামের প্রাপ্যতা ও রক্ষণাবেক্ষণ যাচাই করুন',ne:'सफाई उपकरणहरूको उपलब्धता र मर्मत जाँच गर्नुहोस्'},
+    {ar:'مراجعة سجلات الشكاوى المتعلقة بالنظافة',en:'Review cleanliness-related complaint records',hi:'सफाई संबंधी शिकायत रिकॉर्ड की समीक्षा करें',fil:'Suriin ang mga rekord ng reklamo na may kaugnayan sa kalinisan',bn:'পরিচ্ছন্নতা সংক্রান্ত অভিযোগের রেকর্ড পর্যালোচনা করুন',ne:'सफाईसम्बन्धी गुनासो रेकर्डहरू समीक्षा गर्नुहोस्'},
+  ]},
+];
+
+const ALL_DATA = [...MAINT_DATA, ...HOSP_DATA];
+const MAINT_IDS = new Set(MAINT_DATA.map(s=>s.id));
+
+/* ═══════════════════════════════════════════════════
+   TRANSLATIONS (checklist UI only)
+═══════════════════════════════════════════════════ */
+const CL_TX = {
+  ar:{hdrTitle:'نظام إدارة المرفق',hdrSub:'قائمة الفحص اليومي وسجل العمليات',
+    mtCl:'قائمة الفحص',mtOps:'سجل العمليات',btnExport:'تصدير PDF',
+    overall:'الإجمالي',maintPct:'الصيانة',hospPct:'الضيافة',rating:'التقييم',
+    showSum:'عرض الملخص',hideSum:'إخفاء الملخص',
+    sumTitle:'ملخص الأداء التفصيلي',scorecard:'بطاقة النتيجة النهائية',
+    overall2:'التقييم الإجمالي',items:'بند',done:'تم',pending:'معلق',
+    checkAll:'تحديد الكل',uncheckAll:'إلغاء الكل',
+    completed:'بند مكتمل',remaining:'بند متبقي',from:'من',
+    maintLabel:'الصيانة والتشغيل',hospLabel:'الضيافة والنظافة',
+    grades:{95:'ممتاز',85:'جيد جداً',70:'جيد',50:'مقبول',0:'يحتاج تحسين'},
+    gradeRanges:[['95-100%','ممتاز','#22c55e'],['85-94%','جيد جداً','#84cc16'],['70-84%','جيد','#eab308'],['50-69%','مقبول','#f97316'],['< 50%','يحتاج تحسين','#ef4444']],
+    csvBtn:'تصدير CSV',resetBtn:'يوم جديد',logBtn:'سجل الأيام',closeBtn:'إغلاق اليوم',
+    logTitle:'سجل الأيام السابقة',logEmpty:'لا يوجد سجلات بعد',
+    logOverall:'الإجمالي',logDone:'البنود المكتملة',logClosedAt:'وقت الإغلاق',
+    toastClose:'تم إغلاق اليوم',toastNoItems:'لا يوجد بنود مكتملة بعد',
+    toastReset:'تم بدء يوم جديد',toastCSV:'تم تصدير السجل',toastNoLog:'لا يوجد بيانات',
+    confirmReset:'هل أنت متأكد؟ سيتم مسح تيكات اليوم',
+    autoSaved:'تم الحفظ',saveErr:'خطأ في الحفظ',logDel:'تم حذف السجل',
+    thDark:'داكن',thMed:'متوسط',thLight:'فاتح',toastNoPDF:'أضف عمليات أولاً',
+    opsIdentity:'بيانات المنفذ',opsName:'الاسم الثلاثي',opsNamePh:'الاسم الأول — الأب — العائلة',
+    opsFloor:'الموقع / الدور',opsTable:'جدول العمليات',opsAddRow:'إضافة صف',
+    opsRowsLbl:n=>`${n} عملية`,
+    floorOpts:['— اختر الدور —','بدروم 2','بدروم 1','الدور الأرضي','الدور الأول','الدور الثاني','السطح'],
+    thReq:'الطالب',thType:'نوع الطلب',thSub:'التصنيف',thDesc:'الوصف',thStat:'الحالة',thDate:'التاريخ',thPhoto:'صورة',
+    tM:'الصيانة والتشغيل',tS:'الخدمات الناعمة',sDone:'مكتملة',sProg:'جارية',
+  },
+  en:{hdrTitle:'Facility Management System',hdrSub:'Daily Inspection Checklist & Operations Log',
+    mtCl:'Checklist',mtOps:'Operations Log',btnExport:'Export PDF',
+    overall:'Overall',maintPct:'Maintenance',hospPct:'Hospitality',rating:'Rating',
+    showSum:'Show Summary',hideSum:'Hide Summary',
+    sumTitle:'Detailed Performance Summary',scorecard:'Final Score Card',
+    overall2:'Overall Rating',items:'items',done:'Done',pending:'Pending',
+    checkAll:'Check All',uncheckAll:'Uncheck All',
+    completed:'items completed',remaining:'items remaining',from:'of',
+    maintLabel:'Maintenance & Operations',hospLabel:'Hospitality & Cleaning',
+    grades:{95:'Excellent',85:'Very Good',70:'Good',50:'Acceptable',0:'Needs Improvement'},
+    gradeRanges:[['95-100%','Excellent','#22c55e'],['85-94%','Very Good','#84cc16'],['70-84%','Good','#eab308'],['50-69%','Acceptable','#f97316'],['< 50%','Needs Improvement','#ef4444']],
+    csvBtn:'Export CSV',resetBtn:'New Day',logBtn:'Day Log',closeBtn:'Close Day',
+    logTitle:'Previous Days Log',logEmpty:'No logs yet',
+    logOverall:'Overall',logDone:'Completed Items',logClosedAt:'Closed at',
+    toastClose:'Day closed and saved',toastNoItems:'No items completed yet',
+    toastReset:'New day started',toastCSV:'Log exported',toastNoLog:'No data',
+    confirmReset:'Are you sure? Today\'s checks will be cleared',
+    autoSaved:'Auto-saved',saveErr:'Save error',logDel:'Entry deleted',
+    thDark:'Dark',thMed:'Medium',thLight:'Light',toastNoPDF:'Add operations first',
+    opsIdentity:'Executor Identity',opsName:'Full Name',opsNamePh:'First — Father — Family Name',
+    opsFloor:'Location / Floor',opsTable:'Operations Table',opsAddRow:'Add Row',
+    opsRowsLbl:n=>`${n} operation${n!==1?'s':''}`,
+    floorOpts:['— Select Floor —','Basement 2','Basement 1','Ground Floor','1st Floor','2nd Floor','Roof'],
+    thReq:'Requestor',thType:'Type',thSub:'Sub-Category',thDesc:'Description',thStat:'Status',thDate:'Date',thPhoto:'Photo',
+    tM:'Maintenance & Operations',tS:'Soft Services',sDone:'Completed',sProg:'In Progress',
+  },
+  fil:{hdrTitle:'Sistema ng Pamamahala ng Operasyon',hdrSub:'Pang-araw-araw na Checklist at Talaan',
+    mtCl:'Checklist',mtOps:'Talaan ng Operasyon',btnExport:'I-export PDF',
+    overall:'Pangkalahatan',maintPct:'Pagpapanatili',hospPct:'Hospitality',rating:'Rating',
+    showSum:'Ipakita ang Buod',hideSum:'Itago ang Buod',
+    sumTitle:'Detalyadong Buod',scorecard:'Panghuling Score Card',
+    overall2:'Pangkalahatang Rating',items:'aytem',done:'Tapos',pending:'Nakabinbin',
+    checkAll:'Lagyan lahat',uncheckAll:'Alisin lahat',
+    completed:'aytem natapos',remaining:'aytem natitira',from:'ng',
+    maintLabel:'Maintenance & Operations',hospLabel:'Hospitality & Cleaning',
+    grades:{95:'Napakahusay',85:'Napakagaling',70:'Mahusay',50:'Katanggap-tanggap',0:'Kailangan Pagbutihin'},
+    gradeRanges:[['95-100%','Napakahusay','#22c55e'],['85-94%','Napakagaling','#84cc16'],['70-84%','Mahusay','#eab308'],['50-69%','Katanggap-tanggap','#f97316'],['< 50%','Kailangan Pagbutihin','#ef4444']],
+    csvBtn:'I-export CSV',resetBtn:'Bagong Araw',logBtn:'Log ng Araw',closeBtn:'Isara ang Araw',
+    logTitle:'Nakaraang mga Log',logEmpty:'Wala pang log',
+    logOverall:'Pangkalahatan',logDone:'Natapos na Aytem',logClosedAt:'Isinara sa',
+    toastClose:'Isinara ang araw',toastNoItems:'Walang natapos',
+    toastReset:'Bagong araw',toastCSV:'Na-export',toastNoLog:'Walang data',
+    confirmReset:'Sigurado ka ba? Malilinaw ang mga tsek ngayon',
+    autoSaved:'Nai-save',saveErr:'Error',logDel:'Natanggal',
+    thDark:'Madilim',thMed:'Katamtaman',thLight:'Maliwanag',toastNoPDF:'Magdagdag ng operasyon',
+    opsIdentity:'Pagkakakilanlan ng Tagapagsagawa',opsName:'Buong Pangalan',opsNamePh:'Una — Ama — Apelyido',
+    opsFloor:'Lokasyon / Palapag',opsTable:'Talahanayan ng Operasyon',opsAddRow:'Magdagdag ng Hilera',
+    opsRowsLbl:n=>`${n} operasyon`,
+    floorOpts:['— Pumili —','Basement 2','Basement 1','Ground Floor','1st Floor','2nd Floor','Roof'],
+    thReq:'Humihiling',thType:'Uri',thSub:'Sub-Kategorya',thDesc:'Paglalarawan',thStat:'Katayuan',thDate:'Petsa',thPhoto:'Larawan',
+    tM:'Pagpapanatili at Operasyon',tS:'Malambot na Serbisyo',sDone:'Natapos',sProg:'Isinasagawa',
+  },
+  hi:{hdrTitle:'सुविधा प्रबंधन प्रणाली',hdrSub:'दैनिक चेकलिस्ट और संचालन लॉग',
+    mtCl:'चेकलिस्ट',mtOps:'संचालन लॉग',btnExport:'PDF निर्यात',
+    overall:'समग्र',maintPct:'रखरखाव',hospPct:'आतिथ्य',rating:'रेटिंग',
+    showSum:'सारांश दिखाएं',hideSum:'छुपाएं',
+    sumTitle:'विस्तृत सारांश',scorecard:'अंतिम स्कोर कार्ड',
+    overall2:'समग्र रेटिंग',items:'आइटम',done:'पूर्ण',pending:'लंबित',
+    checkAll:'सब चुनें',uncheckAll:'सब हटाएं',
+    completed:'आइटम पूर्ण',remaining:'शेष',from:'में से',
+    maintLabel:'Maintenance & Operations',hospLabel:'Hospitality & Cleaning',
+    grades:{95:'उत्कृष्ट',85:'बहुत अच्छा',70:'अच्छा',50:'स्वीकार्य',0:'सुधार आवश्यक'},
+    gradeRanges:[['95-100%','उत्कृष्ट','#22c55e'],['85-94%','बहुत अच्छा','#84cc16'],['70-84%','अच्छा','#eab308'],['50-69%','स्वीकार्य','#f97316'],['< 50%','सुधार आवश्यक','#ef4444']],
+    csvBtn:'CSV निर्यात',resetBtn:'नया दिन',logBtn:'दिन लॉग',closeBtn:'दिन बंद',
+    logTitle:'पिछले दिनों का लॉग',logEmpty:'कोई लॉग नहीं',
+    logOverall:'समग्र',logDone:'पूर्ण आइटम',logClosedAt:'बंद किया',
+    toastClose:'दिन बंद',toastNoItems:'कोई आइटम पूर्ण नहीं',
+    toastReset:'नया दिन',toastCSV:'लॉग निर्यात',toastNoLog:'कोई डेटा नहीं',
+    confirmReset:'क्या आप सुनिश्चित हैं?',
+    autoSaved:'सहेजा',saveErr:'त्रुटि',logDel:'हटाया',
+    thDark:'गहरा',thMed:'मध्यम',thLight:'हल्का',toastNoPDF:'पहले डेटा जोड़ें',
+    opsIdentity:'निष्पादक पहचान',opsName:'पूरा नाम',opsNamePh:'पहला — पिता — परिवार',
+    opsFloor:'स्थान / मंज़िल',opsTable:'संचालन तालिका',opsAddRow:'पंक्ति जोड़ें',
+    opsRowsLbl:n=>`${n} संचालन`,
+    floorOpts:['— मंज़िल चुनें —','बेसमेंट 2','बेसमेंट 1','भूतल','पहली मंज़िल','दूसरी मंज़िल','छत'],
+    thReq:'अनुरोधकर्ता',thType:'प्रकार',thSub:'उप-श्रेणी',thDesc:'विवरण',thStat:'स्थिति',thDate:'दिनांक',thPhoto:'फोटो',
+    tM:'रखरखाव और संचालन',tS:'सॉफ्ट सेवाएं',sDone:'पूर्ण',sProg:'प्रगति में',
+  },
+  bn:{hdrTitle:'সুবিধা ব্যবস্থাপনা সিস্টেম',hdrSub:'দৈনিক চেকলিস্ট এবং অপারেশন লগ',
+    mtCl:'চেকলিস্ট',mtOps:'অপারেশন লগ',btnExport:'PDF রপ্তানি',
+    overall:'সামগ্রিক',maintPct:'রক্ষণাবেক্ষণ',hospPct:'আতিথেয়তা',rating:'রেটিং',
+    showSum:'সারসংক্ষেপ',hideSum:'লুকান',
+    sumTitle:'বিস্তারিত সারসংক্ষেপ',scorecard:'চূড়ান্ত স্কোর কার্ড',
+    overall2:'সামগ্রিক রেটিং',items:'আইটেম',done:'সম্পন্ন',pending:'মুলতুবি',
+    checkAll:'সব চেক',uncheckAll:'সব আনচেক',
+    completed:'আইটেম সম্পন্ন',remaining:'বাকি',from:'মধ্যে',
+    maintLabel:'Maintenance & Operations',hospLabel:'Hospitality & Cleaning',
+    grades:{95:'চমৎকার',85:'অত্যন্ত ভালো',70:'ভালো',50:'গ্রহণযোগ্য',0:'উন্নতি প্রয়োজন'},
+    gradeRanges:[['95-100%','চমৎকার','#22c55e'],['85-94%','অত্যন্ত ভালো','#84cc16'],['70-84%','ভালো','#eab308'],['50-69%','গ্রহণযোগ্য','#f97316'],['< 50%','উন্নতি প্রয়োজন','#ef4444']],
+    csvBtn:'CSV রপ্তানি',resetBtn:'নতুন দিন',logBtn:'দিন লগ',closeBtn:'দিন বন্ধ',
+    logTitle:'পূর্ববর্তী লগ',logEmpty:'কোনো লগ নেই',
+    logOverall:'সামগ্রিক',logDone:'সম্পন্ন আইটেম',logClosedAt:'বন্ধ করা',
+    toastClose:'দিন বন্ধ',toastNoItems:'কোনো আইটেম সম্পন্ন নয়',
+    toastReset:'নতুন দিন',toastCSV:'লগ রপ্তানি',toastNoLog:'কোনো ডেটা নেই',
+    confirmReset:'আপনি কি নিশ্চিত?',
+    autoSaved:'সংরক্ষিত',saveErr:'ত্রুটি',logDel:'মুছে ফেলা',
+    thDark:'গাঢ়',thMed:'মাঝারি',thLight:'হালকা',toastNoPDF:'প্রথমে ডেটা যোগ করুন',
+    opsIdentity:'নির্বাহক পরিচয়',opsName:'পূর্ণ নাম',opsNamePh:'প্রথম — পিতার — পরিবার',
+    opsFloor:'অবস্থান / তলা',opsTable:'অপারেশন টেবিল',opsAddRow:'সারি যোগ করুন',
+    opsRowsLbl:n=>`${n}টি অপারেশন`,
+    floorOpts:['— তলা নির্বাচন —','বেসমেন্ট ২','বেসমেন্ট ১','গ্রাউন্ড ফ্লোর','১ম তলা','২য় তলা','ছাদ'],
+    thReq:'অনুরোধকারী',thType:'ধরন',thSub:'উপ-বিভাগ',thDesc:'বিবরণ',thStat:'অবস্থা',thDate:'তারিখ',thPhoto:'ছবি',
+    tM:'রক্ষণাবেক্ষণ ও পরিচালনা',tS:'সফট সার্ভিস',sDone:'সম্পন্ন',sProg:'চলমান',
+  },
+  ne:{hdrTitle:'सुविधा व्यवस्थापन प्रणाली',hdrSub:'दैनिक चेकलिस्ट र सञ्चालन लग',
+    mtCl:'चेकलिस्ट',mtOps:'सञ्चालन लग',btnExport:'PDF निर्यात',
+    overall:'समग्र',maintPct:'मर्मत',hospPct:'आतिथ्य',rating:'रेटिङ',
+    showSum:'सारांश देखाउनुहोस्',hideSum:'लुकाउनुहोस्',
+    sumTitle:'विस्तृत सारांश',scorecard:'अन्तिम स्कोर कार्ड',
+    overall2:'समग्र रेटिङ',items:'आइटम',done:'सम्पन्न',pending:'बाँकी',
+    checkAll:'सबै चेक',uncheckAll:'सबै अनचेक',
+    completed:'आइटम सम्पन्न',remaining:'बाँकी',from:'मध्ये',
+    maintLabel:'Maintenance & Operations',hospLabel:'Hospitality & Cleaning',
+    grades:{95:'उत्कृष्ट',85:'धेरै राम्रो',70:'राम्रो',50:'स्वीकार्य',0:'सुधार आवश्यक'},
+    gradeRanges:[['95-100%','उत्कृष्ट','#22c55e'],['85-94%','धेरै राम्रो','#84cc16'],['70-84%','राम्रो','#eab308'],['50-69%','स्वीकार्य','#f97316'],['< 50%','सुधार आवश्यक','#ef4444']],
+    csvBtn:'CSV निर्यात',resetBtn:'नयाँ दिन',logBtn:'दिन लग',closeBtn:'दिन बन्द',
+    logTitle:'पुराना लगहरू',logEmpty:'कुनै लग छैन',
+    logOverall:'समग्र',logDone:'सम्पन्न आइटम',logClosedAt:'बन्द गरिएको',
+    toastClose:'दिन बन्द',toastNoItems:'कुनै आइटम सम्पन्न छैन',
+    toastReset:'नयाँ दिन',toastCSV:'लग निर्यात',toastNoLog:'कुनै डेटा छैन',
+    confirmReset:'के तपाईं निश्चित हुनुहुन्छ?',
+    autoSaved:'सुरक्षित',saveErr:'त्रुटि',logDel:'मेटियो',
+    thDark:'गाढा',thMed:'मध्यम',thLight:'हल्का',toastNoPDF:'पहिले डेटा थप्नुहोस्',
+    opsIdentity:'कार्यकर्ता परिचय',opsName:'पूरा नाम',opsNamePh:'पहिलो — बुबा — थर',
+    opsFloor:'स्थान / तल',opsTable:'सञ्चालन तालिका',opsAddRow:'पङ्क्ति थप्नुहोस्',
+    opsRowsLbl:n=>`${n} सञ्चालन`,
+    floorOpts:['— तल छान्नुहोस् —','बेसमेन्ट २','बेसमेन्ट १','भुइँतल','पहिलो तल','दोस्रो तल','छानो'],
+    thReq:'अनुरोधकर्ता',thType:'प्रकार',thSub:'उप-श्रेणी',thDesc:'विवरण',thStat:'स्थिति',thDate:'मिति',thPhoto:'फोटो',
+    tM:'मर्मत र सञ्चालन',tS:'सफ्ट सेवाहरू',sDone:'सम्पन्न',sProg:'प्रगतिमा',
+  },
+};
+
+const FLOOR_VALS = ['','B2','B1','GF','1F','2F','RF'];
+const REQUESTORS = ['Faris Al-Mutairi','Abdulkarim Alamri','Naif Al-Otaibi','Mohammed Bu-Yarid','Abdulkarim Al-Harbi','Abdulaziz Al-Marhoum','Bayan Al-Almai'];
+const SUBCATS = {
+  maint:['HVAC','Electrical','Fire Protection','Security & Surveillance','IT Rooms','Plumbing & Drainage','Elevators & Escalators','Parking Systems','Warehouses','Civil & Structural'],
+  soft:['General Cleaning','Deep Cleaning','Pest Control','Waste Management','Landscaping','VIP Hospitality','Restrooms Service','Kitchen & Pantry','Carpet Cleaning','Glass & Facade Cleaning'],
+};
+
+/* ═══ STATE ═══════════════════════════════════════ */
+let lang='ar', clLang='ar', mainTab='cl';
+let ckd={}, expanded={}, sumOpen=false, logOpen=false;
+let opsRows=[], opsId=0, saveTmr=null, currentTheme='dark';
+
+const clt=()=>CL_TX[lang]||CL_TX.en;
+const LS_CK='fmc4_ck', LS_LOG='fmc4_log', LS_LNG='fmc4_lang', LS_TH='fmc4_theme';
+
+function today(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function gradeOf(p,g){if(p>=95)return{label:g[95],color:'#22c55e'};if(p>=85)return{label:g[85],color:'#84cc16'};if(p>=70)return{label:g[70],color:'#eab308'};if(p>=50)return{label:g[50],color:'#f97316'};return{label:g[0],color:'#ef4444'};}
+function showToast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');clearTimeout(showToast._t);showToast._t=setTimeout(()=>e.classList.remove('show'),3200);}
+function $(i){return document.getElementById(i);}
+
+/* ═══ THEME ═══════════════════════════════════════ */
+function setTheme(t){
+  currentTheme=t;
+  document.body.className=document.body.className.replace(/theme-\w+/,'')+' theme-'+t+(lang==='ar'?' ar-font':'');
+  ['dark','medium','light'].forEach(th=>{const b=$('tb-'+th);if(b)b.classList.toggle('on',th===t);});
+  try{localStorage.setItem(LS_TH,t);}catch(e){}
+}
+
+/* ═══ MAIN TAB ═════════════════════════════════ */
+function setMainTab(tab){
+  mainTab=tab;
+  document.querySelectorAll('.pagesec').forEach(s=>s.classList.remove('active'));
+  $('sec-'+tab).classList.add('active');
+  ['mt-cl','mt-ops'].forEach(id=>$(id).classList.remove('on'));
+  $('mt-'+tab).classList.add('on');
+  $('save-bar').classList.toggle('show',tab==='cl');
+  if(tab==='ops'){$('log-panel').classList.remove('open');logOpen=false;}
+}
+
+/* ═══ LANGUAGE ════════════════════════════════ */
+function setLang(l){
+  lang=l; clLang=(l==='ar')?'ar':'en';
+  document.documentElement.lang=l;
+  document.body.classList.toggle('ar-font',l==='ar');
+  document.querySelectorAll('.lb').forEach(b=>b.classList.remove('on'));
+  const ab=document.querySelector(`.lb[onclick="setLang('${l}')"]`);if(ab)ab.classList.add('on');
+  const ct=clt();
+  $('hdr-title').textContent=ct.hdrTitle;
+  $('hdr-sub').textContent=ct.hdrSub;
+  $('mt-cl-lbl').textContent=ct.mtCl;
+  $('mt-ops-lbl').textContent=ct.mtOps;
+  $('btn-export').textContent=ct.btnExport;
+  if($('th-dark-lbl'))$('th-dark-lbl').textContent=ct.thDark||'Dark';
+  if($('th-med-lbl'))$('th-med-lbl').textContent=ct.thMed||'Medium';
+  if($('th-light-lbl'))$('th-light-lbl').textContent=ct.thLight||'Light';
+  document.querySelectorAll('.lbl-csv').forEach(e=>e.textContent=ct.csvBtn);
+  document.querySelectorAll('.lbl-reset').forEach(e=>e.textContent=ct.resetBtn);
+  document.querySelectorAll('.lbl-log').forEach(e=>e.textContent=ct.logBtn);
+  document.querySelectorAll('.lbl-close').forEach(e=>e.textContent=ct.closeBtn);
+  $('lp-title').textContent=ct.logTitle;
+  $('lbl-overall').textContent=ct.overall;
+  $('lbl-maint-pct').textContent=ct.maintPct;
+  $('lbl-hosp-pct').textContent=ct.hospPct;
+  $('lbl-rating').textContent=ct.rating;
+  $('lbl-sum-title').textContent=ct.sumTitle;
+  $('lbl-scorecard').textContent=ct.scorecard;
+  const sb=$('sum-btn');if(sb)sb.textContent=sumOpen?ct.hideSum:ct.showSum;
+  /* ── OPS section labels ── */
+  if($('lbl-ops-identity')) $('lbl-ops-identity').textContent = ct.opsIdentity;
+  if($('lbl-ops-name'))     $('lbl-ops-name').textContent     = ct.opsName;
+  if($('emp-name'))         $('emp-name').placeholder         = ct.opsNamePh;
+  if($('lbl-ops-floor'))    $('lbl-ops-floor').textContent    = ct.opsFloor;
+  if($('floor-sel')){const fs=$('floor-sel'),fv=fs.value;fs.innerHTML=ct.floorOpts.map((o,i)=>`<option value="${FLOOR_VALS[i]}">${o}</option>`).join('');fs.value=fv;}
+  if($('lbl-ops-table'))    $('lbl-ops-table').textContent    = ct.opsTable;
+  if($('btn-add'))          $('btn-add').textContent          = ct.opsAddRow;
+  if($('row-count'))        $('row-count').textContent        = ct.opsRowsLbl(opsRows.length);
+  ['th-req','th-type','th-sub','th-desc','th-stat','th-date','th-photo'].forEach((id,i)=>{const e=$(id);if(e)e.textContent=[ct.thReq,ct.thType,ct.thSub,ct.thDesc,ct.thStat,ct.thDate,ct.thPhoto][i];});
+  opsRebuild();
+  clRenderAll();
+  if(logOpen)renderLog();
+  updateSaveStatus(true);
+  try{localStorage.setItem(LS_LNG,l);}catch(e){}
+}
+
+/* ═══ CHECKLIST SCORING ═══════════════════════ */
+function secScore(sec){let d=0;sec.items.forEach((_,i)=>{if(ckd[sec.id+'-'+i])d++;});const t=sec.items.length;return{done:d,total:t,pct:t?Math.round(d/t*100):0};}
+function catScore(data){let d=0,t=0;data.forEach(sec=>sec.items.forEach((_,i)=>{if(ckd[sec.id+'-'+i])d++;t++;}));return{done:d,total:t,pct:t?Math.round(d/t*100):0};}
+function clOverall(){let d=0,t=0;ALL_DATA.forEach(sec=>sec.items.forEach((_,i)=>{if(ckd[sec.id+'-'+i])d++;t++;}));return{done:d,total:t,pct:t?Math.round(d/t*100):0};}
+
+/* ═══ CHECKLIST RENDER ════════════════════════ */
+function clRenderAll(){clUpdateHeader();clRenderSections();clRenderScorecard();if(sumOpen)clRenderSummary();}
+
+function clUpdateHeader(){
+  const tx=clt(),ov=clOverall(),g=gradeOf(ov.pct,tx.grades);
+  const ms=catScore(MAINT_DATA),hs=catScore(HOSP_DATA);
+  $('cl-pct').textContent=ov.pct+'%'; $('cl-pct').style.color=g.color;
+  $('cl-maint-pct').textContent=ms.pct+'%';
+  $('cl-hosp-pct').textContent=hs.pct+'%';
+  $('cl-grade').textContent=g.label; $('cl-grade').style.color=g.color;
+  $('cl-prog').style.width=ov.pct+'%';
+  $('lbl-done').textContent=ov.done+' '+tx.from+' '+ov.total+' '+tx.completed;
+  $('lbl-remain').textContent=(ov.total-ov.done)+' '+tx.remaining;
+  const sb=$('sum-btn');if(sb)sb.textContent=sumOpen?tx.hideSum:tx.showSum;
+}
+
+function clRenderSections(){
+  const container=$('cl-secs'); container.innerHTML='';
+  const tx=clt();
+  // MAINTENANCE & OPERATIONS divider
+  const md=document.createElement('div'); md.className='cat-divider maint';
+  const ms=catScore(MAINT_DATA),mg=gradeOf(ms.pct,tx.grades);
+  md.innerHTML=`<span>${tx.maintLabel}</span><span class="cat-divider-line"></span><span class="cat-score">${ms.pct}% — ${mg.label}</span>`;
+  container.appendChild(md);
+  MAINT_DATA.forEach(sec=>renderSection(sec,container,tx));
+  // HOSPITALITY & CLEANING divider
+  const hd=document.createElement('div'); hd.className='cat-divider hosp';
+  const hs=catScore(HOSP_DATA),hg=gradeOf(hs.pct,tx.grades);
+  hd.innerHTML=`<span>${tx.hospLabel}</span><span class="cat-divider-line"></span><span class="cat-score">${hs.pct}% — ${hg.label}</span>`;
+  container.appendChild(hd);
+  HOSP_DATA.forEach(sec=>renderSection(sec,container,tx));
+}
+
+function renderSection(sec,container,tx){
+  const sc=secScore(sec),g=gradeOf(sc.pct,tx.grades);
+  const isExp=expanded[sec.id]!==false;
+  const card=document.createElement('div'); card.className='sc'+(sc.pct===100?' complete':''); card.id='scard-'+sec.id;
+  const hdr=document.createElement('div'); hdr.className='sc-hdr'+(sc.pct===100?' complete':'');
+  hdr.innerHTML=`<div class="sc-left"><div class="sc-dot${sc.pct===100?' done':''}"></div><div><div class="sc-name">${sec[lang]||sec.en}</div><div class="sc-cnt">${sec.items.length} ${tx.items}</div></div></div><div class="sc-right"><div><div class="sc-pct" style="color:${g.color}">${sc.pct}%</div><div class="sc-grade" style="color:${g.color}">${g.label}</div></div><div class="mini-bg"><div class="mini-fill" style="width:${sc.pct}%;background:${g.color}"></div></div><i class="chev${isExp?'':' closed'}">^</i></div>`;
+  hdr.addEventListener('click',()=>clToggleSec(sec.id)); card.appendChild(hdr);
+  const body=document.createElement('div'); body.className='sc-body'+(isExp?' open':''); body.id='sbody-'+sec.id;
+  sec.items.forEach((item,i)=>{
+    const ck=!!ckd[sec.id+'-'+i];
+    const row=document.createElement('div'); row.className='cr'+(ck?' ck':'');
+    row.innerHTML=`<div class="cb${ck?' ck':''}"><span class="ct">v</span></div><span class="cr-text${ck?' ck':''}">${item[lang]||item.en}</span><span class="cr-status${ck?' ck':''}">${ck?tx.done:tx.pending}</span>`;
+    row.addEventListener('click',()=>clToggleItem(sec.id,i)); body.appendChild(row);
+  });
+  const acts=document.createElement('div'); acts.className='sc-acts';
+  const cab=document.createElement('button'); cab.className='act ca'; cab.textContent=tx.checkAll;
+  cab.addEventListener('click',e=>{e.stopPropagation();clSetAll(sec.id,sec.items.length,true);});
+  const uab=document.createElement('button'); uab.className='act ua'; uab.textContent=tx.uncheckAll;
+  uab.addEventListener('click',e=>{e.stopPropagation();clSetAll(sec.id,sec.items.length,false);});
+  acts.appendChild(cab); acts.appendChild(uab); body.appendChild(acts); card.appendChild(body); container.appendChild(card);
+}
+
+function clRenderScorecard(){
+  const tx=clt(),ov=clOverall(),grid=$('sc-grid'); grid.innerHTML='';
+  const ms=catScore(MAINT_DATA),hs=catScore(HOSP_DATA);
+  const g=gradeOf(ov.pct,tx.grades);
+  // Overall
+  const hi=document.createElement('div'); hi.className='score-box hi';
+  hi.innerHTML=`<div class="sb-pct" style="color:${g.color}">${ov.pct}%</div><div class="sb-lbl">${tx.overall2}</div><div class="sb-grade" style="color:${g.color}">${g.label}</div><div class="sb-count">${ov.done}/${ov.total}</div>`;
+  grid.appendChild(hi);
+  // M&O category
+  const mg=gradeOf(ms.pct,tx.grades);
+  const mc=document.createElement('div'); mc.className='score-box cat-m';
+  mc.innerHTML=`<div class="sb-pct" style="color:#0d9488">${ms.pct}%</div><div class="sb-lbl">${tx.maintLabel}</div><div class="sb-grade" style="color:${mg.color}">${mg.label}</div><div class="sb-count">${ms.done}/${ms.total}</div>`;
+  grid.appendChild(mc);
+  // H&C category
+  const hg=gradeOf(hs.pct,tx.grades);
+  const hc=document.createElement('div'); hc.className='score-box cat-h';
+  hc.innerHTML=`<div class="sb-pct" style="color:#8b5cf6">${hs.pct}%</div><div class="sb-lbl">${tx.hospLabel}</div><div class="sb-grade" style="color:${hg.color}">${hg.label}</div><div class="sb-count">${hs.done}/${hs.total}</div>`;
+  grid.appendChild(hc);
+  // Per section
+  ALL_DATA.forEach(sec=>{
+    const sc=secScore(sec),sg=gradeOf(sc.pct,tx.grades);
+    const b=document.createElement('div'); b.className='score-box';
+    b.innerHTML=`<div class="sb-pct" style="color:${sg.color};font-size:17px">${sc.pct}%</div><div class="sb-lbl">${sec[lang]||sec.en}</div><div class="sb-grade" style="color:${sg.color}">${sg.label}</div><div class="sb-count">${sc.done}/${sc.total}</div>`;
+    grid.appendChild(b);
+  });
+  const leg=$('grade-legend'); leg.innerHTML='';
+  tx.gradeRanges.forEach(([r,l,c])=>{
+    const item=document.createElement('div'); item.className='gl';
+    item.innerHTML=`<div class="gldot" style="background:${c}"></div><span style="color:${c}">${r}</span><span>${l}</span>`;
+    leg.appendChild(item);
+  });
+}
+
+function clRenderSummary(){
+  const tx=clt(),grid=$('sum-grid'); grid.innerHTML='';
+  ALL_DATA.forEach(sec=>{
+    const sc=secScore(sec),g=gradeOf(sc.pct,tx.grades);
+    const d=document.createElement('div'); d.className='si'; d.style.borderColor=g.color+'30';
+    d.innerHTML=`<span class="si-name">${sec[lang]||sec.en}</span><span class="si-pct" style="color:${g.color}">${sc.pct}%</span>`;
+    grid.appendChild(d);
+  });
+}
+
+function clToggleSec(id){
+  expanded[id]=(expanded[id]===false)?true:false;
+  const body=$('sbody-'+id),isOpen=expanded[id]!==false;
+  if(body)body.classList.toggle('open',isOpen);
+  const chev=document.querySelector('#scard-'+id+' .chev');
+  if(chev)chev.classList.toggle('closed',!isOpen);
+}
+function clToggleItem(sid,i){ckd[sid+'-'+i]=!ckd[sid+'-'+i];clRenderAll();autoSave();}
+function clSetAll(sid,count,val){for(let i=0;i<count;i++)ckd[sid+'-'+i]=val;clRenderAll();autoSave();}
+function toggleSum(){sumOpen=!sumOpen;$('sum-panel').classList.toggle('open',sumOpen);clRenderSummary();clUpdateHeader();}
+
+/* ═══ STORAGE ══════════════════════════════════ */
+function autoSave(){clearTimeout(saveTmr);saveTmr=setTimeout(saveState,400);}
+function saveState(){try{localStorage.setItem(LS_CK,JSON.stringify({date:today(),ckd}));updateSaveStatus(true);}catch(e){updateSaveStatus(false);}}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(LS_CK);
+    if(raw){const obj=JSON.parse(raw);if(obj.date===today()){ckd=obj.ckd||{};}else{const yc=obj.ckd||{};if(Object.values(yc).some(Boolean))archiveDay(obj.date,yc,false);ckd={};saveState();}}
+  }catch(e){}
+}
+function updateSaveStatus(ok){
+  const dot=$('save-dot'),txt=$('save-txt');if(!dot||!txt)return;
+  const t=new Date(),time=t.getHours()+':'+String(t.getMinutes()).padStart(2,'0');
+  dot.style.background=ok?'var(--green)':'var(--red)';
+  txt.textContent=(ok?clt().autoSaved:clt().saveErr)+' — '+time;
+}
+function getLog(){try{return JSON.parse(localStorage.getItem(LS_LOG)||'[]');}catch(e){return[];}}
+function saveLog(l){try{localStorage.setItem(LS_LOG,JSON.stringify(l));}catch(e){}}
+function calcScore(chk){
+  let d=0,t=0,md=0,mt=0,hd=0,ht=0;
+  MAINT_DATA.forEach(sec=>sec.items.forEach((_,i)=>{if(chk[sec.id+'-'+i])md++;mt++;}));
+  HOSP_DATA.forEach(sec=>sec.items.forEach((_,i)=>{if(chk[sec.id+'-'+i])hd++;ht++;}));
+  d=md+hd; t=mt+ht;
+  return{done:d,total:t,pct:t?Math.round(d/t*100):0,maintDone:md,maintTotal:mt,maintPct:mt?Math.round(md/mt*100):0,hospDone:hd,hospTotal:ht,hospPct:ht?Math.round(hd/ht*100):0};
+}
+function archiveDay(dateStr,chk,showT){
+  const log=getLog().filter(e=>e.date!==dateStr),sc=calcScore(chk);
+  log.unshift({date:dateStr,closedAt:new Date().toISOString(),score:sc});
+  saveLog(log.slice(0,90));
+  if(showT)showToast(clt().toastClose);
+}
+function closeDay(){const ov=clOverall();if(ov.done===0){showToast(clt().toastNoItems);return;}archiveDay(today(),ckd,true);renderLog();}
+function confirmReset(){if(!confirm(clt().confirmReset))return;const ov=clOverall();if(ov.done>0)archiveDay(today(),ckd,false);ckd={};saveState();clRenderAll();showToast(clt().toastReset);}
+function toggleLog(){logOpen=!logOpen;$('log-panel').classList.toggle('open',logOpen);if(logOpen)renderLog();}
+function renderLog(){
+  const list=$('log-list'),tx=clt(),log=getLog();
+  if(log.length===0){list.innerHTML=`<div class="log-empty">${tx.logEmpty}</div>`;return;}
+  list.innerHTML='';
+  log.forEach((entry,idx)=>{
+    const g=gradeOf(entry.score.pct,tx.grades);
+    const dl=new Date(entry.date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+    const d=document.createElement('div'); d.className='le';
+    const mg=entry.score.maintPct!=null?gradeOf(entry.score.maintPct,CL_TX.en.grades):{color:'#888',label:''};
+    const hg=entry.score.hospPct!=null?gradeOf(entry.score.hospPct,CL_TX.en.grades):{color:'#888',label:''};
+    d.innerHTML=`<div class="le-hdr"><div><div class="le-date">${dl}</div><div class="le-time">${tx.logClosedAt}: ${entry.closedAt?new Date(entry.closedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'—'}</div></div><button class="le-del" onclick="deleteLog(${idx})">Del</button></div>
+    <div class="le-scores">
+      <div class="le-box" style="border:1px solid ${g.color}22"><div class="le-pct" style="color:${g.color}">${entry.score.pct}%</div><div class="le-lbl">${tx.logOverall}</div><div class="le-grade" style="color:${g.color}">${g.label}</div><div class="le-bar-bg"><div class="le-bar" style="width:${entry.score.pct}%;background:${g.color}"></div></div></div>
+      <div class="le-box" style="border:1px solid #0d949822"><div class="le-pct" style="color:#0d9488">${entry.score.maintPct||0}%</div><div class="le-lbl">M&amp;O</div><div class="le-grade" style="color:${mg.color}">${mg.label}</div></div>
+      <div class="le-box" style="border:1px solid #8b5cf622"><div class="le-pct" style="color:#8b5cf6">${entry.score.hospPct||0}%</div><div class="le-lbl">H&amp;C</div><div class="le-grade" style="color:${hg.color}">${hg.label}</div></div>
+      <div class="le-box"><div class="le-pct" style="color:var(--muted);font-size:14px">${entry.score.done}/${entry.score.total}</div><div class="le-lbl">${tx.logDone}</div></div>
+    </div>`;
+    list.appendChild(d);
+  });
+}
+function deleteLog(idx){const l=getLog();l.splice(idx,1);saveLog(l);renderLog();showToast(clt().logDel);}
+function exportCSV(){
+  const log=getLog(),tx=clt();
+  if(log.length===0){showToast(tx.toastNoLog);return;}
+  const rows=[['Date','Overall%','M&O%','H&C%','Grade','Done','Total']];
+  log.forEach(e=>rows.push([e.date,e.score.pct,e.score.maintPct||0,e.score.hospPct||0,gradeOf(e.score.pct,CL_TX.en.grades).label,e.score.done,e.score.total]));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8;'}));
+  a.download='facility-checklist-log-'+today()+'.csv'; a.click();
+  showToast(tx.toastCSV);
+}
+
+/* ═══ OPS TABLE (always English) ══════════════ */
+function addRow(data){
+  const id=++opsId;
+  const row=data||{id,requestor:REQUESTORS[0],type:'maint',subcat:SUBCATS.maint[0],desc:'',status:'prog',date:today(),photo:null};
+  row.id=id; opsRows.push(row); opsRenderRow(row);
+  const ct=clt(); $('row-count').textContent=ct.opsRowsLbl(opsRows.length);
+}
+function opsRenderRow(row){
+  const ct=clt(), tbody=$('tbl-body'), idx=opsRows.indexOf(row);
+  const tr=document.createElement('tr'); tr.id='r-'+row.id;
+  tr.innerHTML=`
+    <td><div class="rn">${idx+1}</div></td>
+    <td><select onchange="opsUpd(${row.id},'requestor',this.value)">${REQUESTORS.map(r=>`<option value="${r}"${row.requestor===r?' selected':''}>${r}</option>`).join('')}</select></td>
+    <td><select onchange="opsUpd(${row.id},'type',this.value);opsRefSub(${row.id})">
+      <option value="maint"${row.type==='maint'?' selected':''}>${ct.tM}</option>
+      <option value="soft"${row.type==='soft'?' selected':''}>${ct.tS}</option>
+    </select></td>
+    <td id="sc2-${row.id}">${opsBuildSub(row)}</td>
+    <td><textarea onchange="opsUpd(${row.id},'desc',this.value)" rows="2" placeholder="${ct.thDesc}">${row.desc||''}</textarea></td>
+    <td><select onchange="opsUpd(${row.id},'status',this.value)">
+      <option value="done"${row.status==='done'?' selected':''}>${ct.sDone}</option>
+      <option value="prog"${row.status==='prog'?' selected':''}>${ct.sProg}</option>
+    </select></td>
+    <td><input type="date" value="${row.date}" onchange="opsUpd(${row.id},'date',this.value)"></td>
+    <td><div class="photo-cell">
+      ${row.photo?`<img src="${row.photo}" class="photo-thumb" onclick="opsViewPh(${row.id})" title="View">`:
+        `<div class="photo-ph" onclick="opsTrigPh(${row.id})">CAM+</div>`}
+      <input type="file" accept="image/*" capture="environment" class="photo-inp" id="phi-${row.id}" onchange="opsHandlePh(${row.id},this)">
+    </div></td>
+    <td><button class="del-btn" onclick="opsDelRow(${row.id})">X</button></td>`;
+  tbody.appendChild(tr);
+  opsUpdateNums();
+}
+function opsBuildSub(row){
+  return`<select onchange="opsUpd(${row.id},'subcat',this.value)">${SUBCATS[row.type].map(c=>`<option value="${c}"${row.subcat===c?' selected':''}>${c}</option>`).join('')}</select>`;
+}
+function opsRefSub(id){const row=opsRows.find(r=>r.id===id);if(!row)return;row.subcat=SUBCATS[row.type][0];$('sc2-'+id).innerHTML=opsBuildSub(row);}
+function opsUpd(id,f,v){const r=opsRows.find(r=>r.id===id);if(r)r[f]=v;}
+function opsDelRow(id){opsRows=opsRows.filter(r=>r.id!==id);const tr=$('r-'+id);if(tr)tr.remove();opsUpdateNums();const ct=clt();$('row-count').textContent=ct.opsRowsLbl(opsRows.length);}
+function opsRebuild(){$('tbl-body').innerHTML='';opsRows.forEach(r=>opsRenderRow(r));const ct=clt();$('row-count').textContent=ct.opsRowsLbl(opsRows.length);}
+function opsUpdateNums(){opsRows.forEach((r,i)=>{const n=document.querySelector(`#r-${r.id} .rn`);if(n)n.textContent=i+1;});}
+function opsTrigPh(id){$('phi-'+id).click();}
+function opsHandlePh(id,input){
+  if(!input.files||!input.files[0])return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const row=opsRows.find(r=>r.id===id);if(row)row.photo=e.target.result;
+    const cell=document.querySelector(`#r-${id} .photo-cell`);
+    if(cell)cell.innerHTML=`<img src="${e.target.result}" class="photo-thumb" onclick="opsViewPh(${id})" title="View"><input type="file" accept="image/*" capture="environment" class="photo-inp" id="phi-${id}" onchange="opsHandlePh(${id},this)">`;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+function opsViewPh(id){const row=opsRows.find(r=>r.id===id);if(!row||!row.photo)return;const w=window.open('','_blank');w.document.write(`<html><body style="margin:0;background:#000;display:flex;justify-content:center;align-items:center;min-height:100vh"><img src="${row.photo}" style="max-width:100%;max-height:100vh;object-fit:contain"></body></html>`);}
+
+/* ═══════════════════════════════════════════════
+   PDF EXPORT — ENGLISH ONLY — LIGHT THEME
+   Shows M&O % in teal, H&C % in violet, ops table
+═══════════════════════════════════════════════ */
+function exportPDF(){
+  if(opsRows.length===0){showToast(clt().toastNoPDF);return;}
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  const W=297,H=210;
+
+  /* light palette */
+  const P={
+    pageBg:[248,250,252],white:[255,255,255],
+    gold:[160,110,20],goldBg:[255,247,215],goldBorder:[210,165,60],headerBar:[201,168,76],headerText:[40,25,5],
+    bodyText:[30,41,59],subText:[71,85,105],mutedText:[100,116,139],
+    tblHead:[240,244,248],tblBorder:[200,210,225],progressBg:[220,228,240],footerText:[148,163,184],
+    teal:[13,148,136],tealBg:[236,253,245],tealBorder:[110,210,190],
+    violet:[109,40,217],violetBg:[245,243,255],violetBorder:[167,139,250],
+  };
+
+  const empName=$('emp-name').value.trim()||'Not specified';
+  const flIdx=FLOOR_VALS.indexOf($('floor-sel').value);
+  const floorStr=flIdx>0?['','Basement 2','Basement 1','Ground Floor','1st Floor','2nd Floor','Roof'][flIdx]:'Not specified';
+  const dateStr=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const ov=clOverall();
+  const ms=catScore(MAINT_DATA),hs=catScore(HOSP_DATA);
+
+  function gc(p){if(p>=95)return[21,128,61];if(p>=85)return[63,100,10];if(p>=70)return[146,88,5];if(p>=50)return[180,55,10];return[180,20,20];}
+  function gl(p){const g=CL_TX.en.grades;if(p>=95)return g[95];if(p>=85)return g[85];if(p>=70)return g[70];if(p>=50)return g[50];return g[0];}
+
+  /* PAGE BACKGROUND */
+  doc.setFillColor(...P.pageBg); doc.rect(0,0,W,H,'F');
+
+  /* GOLD HEADER BAR */
+  doc.setFillColor(...P.headerBar); doc.rect(0,0,W,15,'F');
+  doc.setTextColor(...P.headerText); doc.setFont('helvetica','bold'); doc.setFontSize(12);
+  doc.text('Facility Management System — Daily Operations Report',W/2,10,{align:'center'});
+  doc.setFontSize(6.5); doc.setFont('helvetica','normal');
+  doc.text(`Date: ${dateStr}   |   Executor: ${empName}   |   Location: ${floorStr}`,W/2,13.5,{align:'center'});
+
+  /* THREE SCORE CARDS: Overall, M&O, H&C */
+  const cardY=17, cardH=26;
+
+  // Overall
+  const ovGc=gc(ov.pct);
+  doc.setFillColor(...P.goldBg); doc.roundedRect(9,cardY,86,cardH,2,2,'F');
+  doc.setDrawColor(...P.goldBorder); doc.setLineWidth(.4); doc.roundedRect(9,cardY,86,cardH,2,2,'S');
+  doc.setFillColor(...P.gold); doc.roundedRect(9,cardY,86,2,1,1,'F');
+  doc.setTextColor(...P.gold); doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+  doc.text('Overall Progress',52,cardY+7,{align:'center'});
+  doc.setTextColor(...ovGc); doc.setFontSize(22);
+  doc.text(ov.pct+'%',28,cardY+21);
+  doc.setFontSize(8.5); doc.text(gl(ov.pct),50,cardY+21);
+  // progress bar
+  const bx=9,bw=86,by=cardY+cardH+2;
+  doc.setFillColor(...P.progressBg); doc.roundedRect(bx,by,bw,3.5,1,1,'F');
+  if(ov.pct>0){doc.setFillColor(...ovGc); doc.roundedRect(bx,by,Math.max(1,bw*ov.pct/100),3.5,1,1,'F');}
+  doc.setTextColor(...P.mutedText); doc.setFont('helvetica','normal'); doc.setFontSize(6);
+  doc.text(`${ov.done} / ${ov.total} items`,bx+bw/2,by+6.5,{align:'center'});
+
+  // M&O (teal)
+  const mGc=gc(ms.pct);
+  doc.setFillColor(...P.tealBg); doc.roundedRect(100,cardY,88,cardH,2,2,'F');
+  doc.setDrawColor(...P.tealBorder); doc.setLineWidth(.4); doc.roundedRect(100,cardY,88,cardH,2,2,'S');
+  doc.setFillColor(...P.teal); doc.roundedRect(100,cardY,88,2,1,1,'F');
+  doc.setTextColor(...P.teal); doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+  doc.text('Maintenance & Operations',144,cardY+7,{align:'center'});
+  doc.setTextColor(...mGc); doc.setFontSize(22);
+  doc.text(ms.pct+'%',118,cardY+21);
+  doc.setFontSize(8.5); doc.text(gl(ms.pct),142,cardY+21);
+  const bx2=100,bw2=88;
+  doc.setFillColor(...P.progressBg); doc.roundedRect(bx2,by,bw2,3.5,1,1,'F');
+  if(ms.pct>0){doc.setFillColor(...P.teal); doc.roundedRect(bx2,by,Math.max(1,bw2*ms.pct/100),3.5,1,1,'F');}
+  doc.setTextColor(...P.mutedText); doc.setFont('helvetica','normal'); doc.setFontSize(6);
+  doc.text(`${ms.done} / ${ms.total} items`,bx2+bw2/2,by+6.5,{align:'center'});
+
+  // H&C (violet)
+  const hGc=gc(hs.pct);
+  doc.setFillColor(...P.violetBg); doc.roundedRect(193,cardY,96,cardH,2,2,'F');
+  doc.setDrawColor(...P.violetBorder); doc.setLineWidth(.4); doc.roundedRect(193,cardY,96,cardH,2,2,'S');
+  doc.setFillColor(...P.violet); doc.roundedRect(193,cardY,96,2,1,1,'F');
+  doc.setTextColor(...P.violet); doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+  doc.text('Hospitality & Cleaning',241,cardY+7,{align:'center'});
+  doc.setTextColor(...hGc); doc.setFontSize(22);
+  doc.text(hs.pct+'%',210,cardY+21);
+  doc.setFontSize(8.5); doc.text(gl(hs.pct),234,cardY+21);
+  const bx3=193,bw3=96;
+  doc.setFillColor(...P.progressBg); doc.roundedRect(bx3,by,bw3,3.5,1,1,'F');
+  if(hs.pct>0){doc.setFillColor(...P.violet); doc.roundedRect(bx3,by,Math.max(1,bw3*hs.pct/100),3.5,1,1,'F');}
+  doc.setTextColor(...P.mutedText); doc.setFont('helvetica','normal'); doc.setFontSize(6);
+  doc.text(`${hs.done} / ${hs.total} items`,bx3+bw3/2,by+6.5,{align:'center'});
+
+  /* OPS TABLE */
+  const tblY=by+9;
+  doc.setTextColor(...P.gold); doc.setFont('helvetica','bold'); doc.setFontSize(8);
+  doc.text('Operations Log',9,tblY);
+
+  const photoW=20,photoH=18;
+  const tblRows=opsRows.map((r,i)=>({
+    n:i+1, req:r.requestor,
+    ty:r.type==='maint'?'Maintenance & Ops':'Soft Services',
+    sub:r.subcat, desc:(r.desc||'').substring(0,68),
+    stat:r.status==='done'?'Completed':'In Progress',
+    dt:r.date, photo:r.photo,
+  }));
+
+  doc.autoTable({
+    startY:tblY+2,
+    columns:[
+      {header:'#',dataKey:'n'},{header:'Requestor',dataKey:'req'},
+      {header:'Type',dataKey:'ty'},{header:'Sub-Category',dataKey:'sub'},
+      {header:'Description',dataKey:'desc'},{header:'Status',dataKey:'stat'},
+      {header:'Date',dataKey:'dt'},{header:'Photo',dataKey:'photo'},
+    ],
+    body:tblRows.map(r=>({...r,photo:''})),
+    theme:'grid',
+    styles:{fontSize:6,cellPadding:2,textColor:P.bodyText,lineColor:P.tblBorder,lineWidth:.25,overflow:'linebreak',font:'helvetica'},
+    headStyles:{fillColor:P.tblHead,textColor:P.gold,fontStyle:'bold',fontSize:6.5,lineColor:P.goldBorder,lineWidth:.4},
+    alternateRowStyles:{fillColor:[244,247,251]},
+    rowStyles:{fillColor:P.white},
+    columnStyles:{
+      0:{cellWidth:7,halign:'center'},1:{cellWidth:28},2:{cellWidth:30},
+      3:{cellWidth:28},4:{cellWidth:72},5:{cellWidth:22},6:{cellWidth:18},7:{cellWidth:photoW+3},
+    },
+    bodyStyles:{minCellHeight:photoH+2},
+    margin:{left:9,right:9},
+    didDrawCell:data=>{
+      if(data.section==='body'&&data.column.dataKey==='stat'){
+        const r=tblRows[data.row.index];
+        if(r){
+          const isDone=r.stat==='Completed';
+          doc.setFillColor(...(isDone?[240,253,244]:[255,247,237]));
+          doc.rect(data.cell.x+.5,data.cell.y+.5,data.cell.width-1,data.cell.height-1,'F');
+          doc.setTextColor(...(isDone?[21,128,61]:[180,55,10]));
+          doc.setFont('helvetica','bold'); doc.setFontSize(5.8);
+          doc.text(r.stat,data.cell.x+data.cell.width/2,data.cell.y+data.cell.height/2+1.5,{align:'center'});
+          doc.setTextColor(...P.bodyText); doc.setFont('helvetica','normal');
+        }
+      }
+      if(data.section==='body'&&data.column.dataKey==='photo'){
+        const ph=tblRows[data.row.index]?.photo;
+        if(ph){try{doc.addImage(ph,ph.startsWith('data:image/png')?'PNG':'JPEG',data.cell.x+1.5,data.cell.y+1.5,photoW,photoH-1);}catch(e){}}
+      }
+    },
+  });
+
+  doc.setTextColor(...P.footerText); doc.setFont('helvetica','italic'); doc.setFontSize(5.5);
+  doc.text('Created by Eng. Faris Almutairi  —  Facility Management System  —  '+dateStr,W/2,H-3,{align:'center'});
+
+  doc.save('facility-report-'+today()+'.pdf');
+  showToast(clt().toastClose||'PDF exported');
+}
+
+/* ═══ INIT ═════════════════════════════════════ */
+ALL_DATA.forEach(sec=>{expanded[sec.id]=true;});
+loadState();
+
+const savedL=localStorage.getItem(LS_LNG)||'ar';
+const savedTh=localStorage.getItem(LS_TH)||'dark';
+currentTheme=savedTh;
+document.body.className='theme-'+savedTh+(savedL==='ar'?' ar-font':'');
+['dark','medium','light'].forEach(t=>{const b=$('tb-'+t);if(b)b.classList.toggle('on',t===savedTh);});
+lang=savedL; clLang=(savedL==='ar')?'ar':'en';
+document.documentElement.lang=savedL;
+document.querySelectorAll('.lb').forEach(b=>b.classList.remove('on'));
+const initLb=document.querySelector(`.lb[onclick="setLang('${savedL}')"]`);if(initLb)initLb.classList.add('on');
+setLang(savedL);
+addRow();
+</script>
+</body>
+</html>
